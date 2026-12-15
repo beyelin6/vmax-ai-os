@@ -1,0 +1,120 @@
+import core
+"""VMAX 1.8 — offline project tools."""
+import argparse
+from pathlib import Path
+import shutil
+import tempfile
+from collections import defaultdict
+
+source = Path(__file__).resolve().parent / 'skills'
+parser = argparse.ArgumentParser(description='VMAX 1.8 離線管理')
+parser.add_argument('action', choices=['check','install','find','stats','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
+parser.add_argument('project', type=Path)
+parser.add_argument('keyword', nargs='?', default='')
+parser.add_argument('--skills-dir', type=Path, help='指定已有的技能目錄，例如 Muse')
+parser.add_argument('--apply',action='store_true')
+parser.add_argument('--output')
+parser.add_argument('--mode',choices=['quick','deep','auto'],default='auto')
+args = parser.parse_args()
+if args.action in ('add','receive','export','route') and not args.keyword:
+    parser.error('請指定資料')
+if args.action=='export' and not args.output:
+    parser.error('請指定 --output')
+root = args.project.resolve(strict=True)
+if not root.is_dir():
+    parser.error('請指定專案資料夾')
+
+def update():
+    target = (args.skills_dir.resolve(strict=True) if args.skills_dir
+              else root / '.agents' / 'skills')
+    backup = None
+    for src in sorted(source.glob('vmax-*/SKILL.md')):
+        dest = target / src.relative_to(source)
+        if any(p.is_symlink() for p in [dest, dest.parent, target, target.parent]):
+            print('跳過連結',dest)
+            continue
+        if dest.exists():
+            if dest.read_bytes() == src.read_bytes():
+                print('一致',dest)
+                continue
+            if not any(dest.read_bytes()==b.read_bytes() for b in (source.parent/'baseline'/src.parent.name).glob('*.txt')):
+                print('保留自訂或未知版本',dest)
+                continue
+            print('可升級至 1.8',dest)
+            if args.action == 'install':
+                if not backup:
+                    backup = Path(tempfile.mkdtemp(prefix='vmax-backup-',dir=root))
+                    print('備份',backup)
+                shutil.copyfile(dest,backup/(src.parent.name+'.txt'))
+                with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as f:
+                    f.write(src.read_bytes())
+                Path(f.name).replace(dest)
+        else:
+            print('可新增',dest)
+            if args.action == 'install':
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                with dest.open('xb') as f:
+                    f.write(src.read_bytes())
+        if args.action == 'install':
+            if dest.read_bytes()!=src.read_bytes():
+                raise IOError(dest)
+            print('已驗證',dest)
+
+def notes():
+    groups = defaultdict(dict)
+    count = 0
+    for name in ['methods','preferences']:
+        path = root/'vmax-notes'/(name+'.md')
+        if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+            continue
+        for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
+            if args.action=='find':
+                if args.keyword.casefold() in line.casefold():
+                    print(path.name,i,line)
+                    count += 1
+            elif name=='methods' and line.strip() and not line.startswith('#'):
+                row = [v.strip() for v in line.split('｜')]
+                if len(row)!=8 or not all(row[:7]) or row[6] not in ('成功','失敗'):
+                    print('未計入，請核對格式',i)
+                    continue
+                groups[row[1]].pop(row[2],None)
+                groups[row[1]][row[2]] = row[6:]
+    if args.action=='find' and not count:
+        print('查無紀錄')
+    for method,tasks in groups.items():
+        good = [change for result,change in tasks.values() if result=='成功']
+        changes = set(good)-{'','無','-','無改進'}
+        if [v[0] for v in tasks.values()][-2:]==['失敗','失敗']:
+            print(method,'暫停推薦')
+            continue
+        print(method,'成功',len(good),'改進',len(changes),
+              '可提案' if len(good)>=5 and len(changes)>=2 else '繼續累積')
+    if args.action=='stats' and not groups:
+        print('尚無有效方法紀錄')
+
+if args.action in ('discover','doctor','interview','recall','backup','recover','route'):
+    import support
+    support.run(root,args,source)
+elif args.action in ('plan','done','resume','graph','maintain'):
+    import project
+    project.run(root,args)
+elif args.action in ('panel','rank','journal','workflows','portrait','recommend','flow','retro','use'):
+    import evolve
+    evolve.run(root,args,source)
+elif args.action in ('index','search','profile','conflicts','sync'):
+    import bridge
+    bridge.run(root,args)
+elif args.action in ('dashboard','weekly','draft','restore','score'):
+    import insights
+    insights.run(root,args,source)
+elif args.action=='health':
+    core.health(args.skills_dir or root/'.agents'/'skills',source)
+    update()
+elif args.action in ('list','add','export','receive'):
+    core.ledger(root,args)
+elif args.action in ('check','install'):
+    update()
+elif args.action=='find' and not args.keyword.strip():
+    parser.error('請提供搜尋詞')
+else:
+    notes()

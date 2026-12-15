@@ -1,0 +1,11 @@
+vmax-notes/
+vmax-backup-*/
+__pycache__/
+*.pyc
+*.sqlite*
+*.zip
+.env*
+*.pem
+*.key
+*.html
+.DS_Store

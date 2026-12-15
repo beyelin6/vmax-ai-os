@@ -1,0 +1,106 @@
+import sqlite3
+from collections import defaultdict
+from pathlib import Path
+import core
+
+def extract(records):
+    for key,(line,live) in records.items():
+        _,kind,scope,_,text,_,_=line.split('｜')
+        if live and kind in ('永久','專案') and text.startswith('偏好:'):
+            yield scope,text[3:],key
+
+def conflicts(entries):
+    seen=defaultdict(lambda:defaultdict(list))
+    for scope,pair,source in entries:
+        key,sep,value=pair.partition('=')
+        if not sep or not key.strip() or not value.strip():
+            raise SystemExit('偏好格式錯誤 '+source)
+        seen[scope.strip(),key.strip()][value.strip()].append(source)
+    found=False
+    for field,values in seen.items():
+        if len(values)>1:
+            found=True
+            print('衝突',*field,dict(values))
+    return found
+
+def rules(target):
+    for path in sorted(target.glob('*/SKILL.md')):
+        if path.is_symlink() or path.parent.is_symlink():
+            continue
+        for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
+            if line.startswith('VMAX-RULE '):
+                scope,_,pair=line[10:].partition('｜')
+                yield scope,pair,f'{path}:{i}'
+
+def run(root,a):
+    notes=root/'vmax-notes'
+    file=notes/'ledger.md'
+    db=notes/'vmax-index.sqlite3'
+    if notes.is_symlink() or file.is_symlink() or db.is_symlink():
+        raise SystemExit('不處理連結')
+    local=core.read(file) if file.exists() else {}
+    target=a.skills_dir or root/'.agents/skills'
+    if a.action=='profile':
+        for entry in extract(local):
+            print(*entry)
+        conflicts(extract(local))
+        return
+    if a.action=='conflicts':
+        if not target.is_dir():
+            raise SystemExit('無技能目錄')
+        if not conflicts([*extract(local),*rules(target)]):
+            print('結構化規則未發現衝突')
+        return
+    if a.action=='sync':
+        incoming=core.read(Path(a.keyword))
+        pending=[]
+        blocked=False
+        for key in sorted(local.keys() | incoming.keys()):
+            if key not in incoming:
+                print('僅本地',key)
+            elif key in local and local[key]!=incoming[key]:
+                print('代號衝突',key)
+                blocked=True
+            elif not incoming[key][1]:
+                print('過期',key)
+            elif key in local:
+                print('相同',key)
+            else:
+                print('僅外部',incoming[key][0])
+                pending.append(incoming[key][0])
+        if conflicts([*extract(local),*extract(incoming),*rules(target)]) or blocked:
+            raise SystemExit('取消寫入，請核對差異')
+        if a.apply and pending:
+            notes.mkdir(exist_ok=True)
+            prefix='\n' if file.exists() and not file.read_bytes().endswith(b'\n') else ''
+            with file.open('a',encoding='utf8') as out:
+                out.write(prefix+'\n'.join(pending)+'\n')
+            saved=core.read(file)
+            if any(saved.get(k)!=v for k,v in incoming.items() if v[1]):
+                raise SystemExit('讀回失敗')
+            print('已追加',len(pending))
+        return
+    terms=list(dict.fromkeys(a.keyword.casefold().split()))
+    if a.action=='search' and not terms:
+        raise SystemExit('請輸入搜尋詞')
+    notes.mkdir(exist_ok=True)
+    rows=[('ledger',k,s,s.casefold()) for k,(s,live) in local.items() if live]
+    for name in ('methods','preferences'):
+        path=notes/(name+'.md')
+        if path.is_file() and not path.is_symlink():
+            for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
+                if line.strip() and not line.startswith('#'):
+                    rows.append((name,str(i),line,line.casefold()))
+    if db.exists() and db.stat().st_nlink!=1:
+        raise SystemExit('略過硬連結')
+    conn=sqlite3.connect(db)
+    with conn:
+        conn.execute('CREATE TABLE IF NOT EXISTS vmax_memory(src TEXT,id TEXT,body TEXT,folded TEXT,PRIMARY KEY(src,id))')
+        conn.execute('DELETE FROM vmax_memory')
+        conn.executemany('INSERT INTO vmax_memory VALUES(?,?,?,?)',rows)
+    print('索引筆數',len(rows))
+    if a.action=='search':
+        score='+'.join('(instr(folded,?)>0)' for _ in terms)
+        for row in conn.execute(f'SELECT {score} AS score,src,id,body FROM vmax_memory WHERE score>0 ORDER BY score DESC,src,id LIMIT 30',terms):
+            print(*row)
+    conn.close()

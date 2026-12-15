@@ -1,0 +1,198 @@
+import subprocess,sys,tempfile,shutil
+from pathlib import Path
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    def run(a,*args,fail=False):
+        r=subprocess.run([sys.executable,'vmax.py',a,d,*args],capture_output=True,text=True)
+        assert r.returncode==int(fail),(r.stdout,r.stderr)
+        return r.stdout+r.stderr
+    assert run('install').count('已驗證')==11
+    t=p/'.agents/skills'
+    for n in ('v1','v11'):
+        shutil.copyfile('baseline/vmax-review/'+n+'.txt',t/'vmax-review/SKILL.md')
+        assert '已驗證' in run('install')
+    shutil.copytree(t/'vmax-review',t/'copy')
+    assert '重複' in run('health')
+    assert 'review → vmax-ledger' in run('route','檢查試題並記住錯誤原因')
+    row='E01｜錯誤｜地理｜-｜圖例｜重排｜待驗'
+    run('add',row)
+    assert not run('list')
+    run('add',row,'--apply')
+    f=p/'handoff.txt'
+    run('export','E01','--output',f)
+    assert '略過' in run('receive',f,'--apply')
+    f.write_text(row.replace('01','02')+'\n'+row+'衝突',encoding='utf8')
+    assert '衝突' in run('receive',f,'--apply',fail=True)
+    assert run('list').strip()==row
+    f.write_text(row.replace('01','02'),encoding='utf8')
+    run('receive',f,'--apply')
+    assert 'E02' in run('list')
+    (p/'vmax-notes/ledger.md').write_text('X｜短期｜地理｜2000-01-01｜草稿｜-｜-',encoding='utf8')
+    assert not run('list')
+    assert '過期' in run('export','X','--output',p/'expired',fail=True)
+    print('OK')
+with tempfile.TemporaryDirectory() as d:
+    from datetime import date
+    p=Path(d)
+    run('install')
+    router=p/'.agents/skills/vmax-router/SKILL.md'
+    old=Path('baseline/vmax-router/v12.txt').read_bytes()
+    router.write_bytes(old)
+    run('install')
+    b=next(p.glob('vmax-backup-*'))
+    run('restore',b)
+    assert router.read_bytes()!=old
+    run('restore',b,'--apply')
+    assert router.read_bytes()==old
+    router.write_text('custom')
+    assert '取消' in run('restore',b,'--apply',fail=True)
+    n=p/'vmax-notes'
+    n.mkdir()
+    today=date.today()
+    (n/'ledger.md').write_text(''.join(f'{today:%Y%m%d}-E{i}｜錯誤｜地理｜-｜圖例裁切｜留白｜待驗\n' for i in range(2)),encoding='utf8')
+    m=n/'methods.md'
+    m.write_text(''.join(f'{today}｜示範 · {name}｜T{i}｜簡報｜先試排一頁｜匯出檢查｜{"成功" if i<w else "失敗"}｜調整{i%2}\n' for name,w,total in [('圖例檢查',5,5),('講義排版',3,4),('試題校對',5,7)] for i in range(total)),encoding='utf8')
+    assert '75.0%' in run('score')
+    run('draft','示範 · 試題校對','--output',p/'blocked',fail=True)
+    run('draft','示範 · 圖例檢查','--output',p/'draft')
+    run('weekly','--output',p/'week')
+    assert '重複 2 次' in (p/'week').read_text(encoding='utf8')
+    run('dashboard','--output',p/'demo.html')
+    assert '暫停推薦' in (p/'demo.html').read_text(encoding='utf8')
+    if '--demo' in sys.argv:
+        shutil.copyfile(p/'demo.html','../VMAX-demo.html')
+print('1.3 OK')
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    run('install')
+    t=p/'.agents/skills/vmax-router/SKILL.md'
+    t.write_bytes(Path('baseline/vmax-router/v13.txt').read_bytes())
+    assert '已驗證' in run('install')
+    hand=p/'handoff.txt'
+    item='P1｜永久｜全域｜-｜偏好:語言=中文｜-｜-'
+    hand.write_text(item+'\nE2｜短期｜地理｜2001-01-01｜圖例｜-｜-',encoding='utf8')
+    run('sync',hand)
+    assert not run('profile')
+    run('sync',hand,'--apply')
+    assert '相同' in run('sync',hand,'--apply')
+    assert '中文' in run('profile')
+    assert '圖例' not in run('search','圖例')
+    assert '2 ledger' in run('search','語言 中文')
+    hand.write_text(item.replace('P1','P2').replace('中文','英文'),encoding='utf8')
+    assert '衝突' in run('sync',hand,'--apply',fail=True)
+    assert '英文' not in run('profile')
+    t.write_text('VMAX-RULE 全域｜語言=日文',encoding='utf8')
+    assert '衝突' in run('conflicts')
+print('1.4 OK')
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    run('install')
+    router=p/'.agents/skills/vmax-router/SKILL.md'
+    old=Path('baseline/vmax-router/v14.txt').read_bytes()
+    router.write_bytes(old)
+    run('install')
+    assert router.read_bytes()!=old
+    run('restore',next(p.glob('vmax-backup-*')),'--apply')
+    assert router.read_bytes()==old
+    run('install')
+    run('add','P01｜永久｜全域｜-｜偏好:教學理念=先舉例再定義｜-｜-','--apply')
+    assert '教學理念' in run('portrait')
+    flow='地理｜地圖講義｜選圖→補圖例→試印｜圖例完整'
+    run('flow',flow)
+    assert '地圖講義' not in run('workflows')
+    run('flow',flow,'--apply')
+    for problem in ['圖例太小，改滿版','底色偏暗，調亮','字型過細，改粗體']:
+        run('retro','地理｜地圖講義｜'+problem+'｜成功:試印可讀','--apply')
+    assert '推薦整理' in run('recommend')
+    for i in range(5):
+        run('use','P01','--apply')
+    assert '100 P01' in run('rank')
+    run('panel','--output',p/'panel.html')
+    html=(p/'panel.html').read_text(encoding='utf8')
+    assert '推薦整理' in html and '1.8 相容' in html
+    if '--demo' in sys.argv:
+        Path('../VMAX-1.5-demo.html').write_text(html.replace('教學工作回顧','教學工作回顧（示範資料）'),encoding='utf8')
+    run('retro','地理｜地圖講義｜<script>｜失敗:裁切','--apply')
+    assert '先複驗' in run('recommend')
+    run('panel','--output',p/'safe.html')
+    assert '&lt;script&gt;' in (p/'safe.html').read_text(encoding='utf8')
+print('1.5 OK')
+with tempfile.TemporaryDirectory() as d:
+    from datetime import date,timedelta
+    import json
+    p=Path(d)
+    run('install')
+    router=p/'.agents/skills/vmax-router/SKILL.md'
+    old=Path('baseline/vmax-router/v15.txt').read_bytes()
+    router.write_bytes(old)
+    run('install')
+    assert router.read_bytes()!=old
+    run('restore',next(p.glob('vmax-backup-*')),'--apply')
+    assert router.read_bytes()==old
+    run('install')
+    run('add','E01｜錯誤｜地理｜-｜圖例偏小｜調整｜待驗','--apply')
+    goal='G01｜示範 · 高中地理講義與簡報｜E01'
+    run('plan',goal)
+    run('resume','G01',fail=True)
+    run('plan',goal,'--apply')
+    run('plan',goal,'--apply',fail=True)
+    run('done','G01｜2｜跳步','--apply',fail=True)
+    run('done','G01｜1｜高一，已核對等高線地形圖學習目標','--apply')
+    text=run('resume','G01')
+    assert '下一步：整理內容' in text and 'high-school-review-notes' in text and '圖例偏小' in text
+    file=p/'vmax-notes/projects/G01.json'
+    data=json.loads(file.read_text(encoding='utf8'))
+    data['updated']=(date.today()-timedelta(days=7)).isoformat()
+    file.write_text(json.dumps(data),encoding='utf8')
+    assert '需追蹤' in run('maintain')
+    run('graph','G01','--output',p/'map.html')
+    assert 'vmax-social-slides' in (p/'map.html').read_text(encoding='utf8')
+    if '--map' in sys.argv:
+        shutil.copyfile(p/'map.html','../VMAX-1.6-map.html')
+print('1.6 OK')
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    run('install')
+    target=p/'.agents/skills'
+    router=target/'vmax-router/SKILL.md'
+    old=Path('baseline/vmax-router/v16.txt').read_bytes()
+    router.write_bytes(old)
+    run('install')
+    assert router.read_bytes()!=old
+    run('restore',next(p.glob('vmax-backup-*')),'--apply')
+    assert router.read_bytes()==old
+    run('install')
+    assert '可辨識 11' in run('discover')
+    assert run('route','需求訪談 簡報').strip()=='vmax-grill'
+    (target/'grill-me').mkdir()
+    (target/'grill-me/SKILL.md').write_text('---\nname: grill-me\ndescription: interview\n---\nCall the Skill tool with "grilling".',encoding='utf8')
+    assert '缺少依賴 grill-me grilling' in run('doctor')
+    run('interview','G01｜預覽')
+    run('recall','G01',fail=True)
+    for value in ['高一','50 分鐘']:
+        run('interview','G01｜'+value,'--apply')
+    text=run('recall','G01')
+    assert '高一' in text and '50 分鐘' in text and '預覽' not in text
+    run('backup','--output',p/'notes.zip')
+    run('recover',p/'notes.zip','--output',p/'copy')
+    assert (p/'copy/interviews/G01.md').read_text(encoding='utf8').strip()==text.strip()
+print('1.7 OK')
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    run('install')
+    router=p/'.agents/skills/vmax-router/SKILL.md'
+    old=Path('baseline/vmax-router/v17.txt').read_bytes()
+    router.write_bytes(old)
+    run('install')
+    assert router.read_bytes()!=old
+    run('restore',next(p.glob('vmax-backup-*')),'--apply')
+    assert router.read_bytes()==old
+    run('install')
+    assert '快速 ｜ vmax-review' in run('route','只檢查高中地理簡報')
+    output=run('route','製作高中地理講義與簡報，不要訪談','--mode','deep')
+    assert 'vmax-project → vmax-social-teaching → high-school-review-notes → vmax-social-slides → vmax-review' in output
+    assert '未偵測到' in output and 'grill' not in output
+    assert 'vmax-design' in run('route','品牌設計')
+    assert 'vmax-social-slides' not in run('plan','A01｜只檢查地理簡報')
+    assert 'vmax-grill'==run('route','請訪談我，設計一份簡報').strip()
+print('1.8 OK')

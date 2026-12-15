@@ -1,0 +1,102 @@
+import re
+from datetime import date
+from pathlib import Path
+
+def health(target,source):
+    seen={}
+    if not target.is_dir():
+        raise SystemExit('找不到技能目錄')
+    for folder in sorted(target.iterdir()):
+        f=folder/'SKILL.md'
+        if folder.is_symlink() or f.is_symlink():
+            print('跳過連結',folder)
+            continue
+        if not folder.is_dir():
+            continue
+        if not f.is_file():
+            print('缺件',f)
+            continue
+        text=f.read_text(encoding='utf-8-sig',errors='replace')
+        header=text.split('---',2)
+        fields=dict(re.findall(r'^(name|description):[ \t]*(.+)$',header[1],re.M)) if len(header)==3 and not header[0].strip() else {}
+        for key in ('name','description'):
+            v=fields.get(key,'').strip()
+            if not v:
+                print('缺欄',key,f)
+                continue
+            if key=='name' and v!=folder.name:
+                print('名稱不符',folder,v)
+            if (key,v) in seen:
+                print('重複',key,seen[key,v],folder)
+            seen[key,v]=folder
+        print('已掃描',folder.name)
+
+def parse(line):
+    cols=line.split('｜')
+    if len(cols)!=7 or any(not v.strip() for v in cols) or not re.fullmatch('[A-Za-z0-9_-]+',cols[0]):
+        raise ValueError
+    key,kind,scope,end=cols[:4]
+    if kind=='短期':
+        if date.fromisoformat(end).isoformat()!=end:
+            raise ValueError
+    elif kind not in ('永久','專案','歷史','錯誤') or end!='-':
+        raise ValueError
+    return key,end=='-' or end>=date.today().isoformat()
+
+def read(path):
+    data={}
+    for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
+        if not line.strip():
+            continue
+        try:
+            key,active=parse(line)
+        except ValueError:
+            raise SystemExit(f'{path} 第 {i} 行格式錯誤')
+        if key in data and data[key][0]!=line:
+            raise SystemExit('代號衝突 '+key)
+        data[key]=(line,active)
+    return data
+
+def ledger(root,args):
+    file=root/'vmax-notes'/'ledger.md'
+    if file.is_symlink() or file.parent.is_symlink():
+        raise SystemExit('跳過連結')
+    local=read(file) if file.exists() else {}
+    if args.action=='export':
+        keys=list(dict.fromkeys(args.keyword.split(',')))
+        if any(k not in local or not local[k][1] for k in keys):
+            raise SystemExit('請指定存在且未過期的代號')
+        with Path(args.output).open('x',encoding='utf8') as out:
+            for k in keys:
+                print(local[k][0],file=out)
+        return
+    if args.action=='list':
+        for line,active in local.values():
+            if active and args.keyword in line:
+                print(line)
+        return
+    if args.action=='receive':
+        rows=read(Path(args.keyword))
+    else:
+        try:
+            if args.keyword.splitlines()!=[args.keyword]:
+                raise ValueError
+            key,active=parse(args.keyword)
+        except ValueError:
+            raise SystemExit('請檢查七欄格式')
+        rows={key:(args.keyword,active)}
+    pending=[]
+    for k,(line,active) in rows.items():
+        if k in local and local[k][0]!=line:
+            raise SystemExit('代號衝突，整批取消 '+k)
+        if k in local or not active:
+            print('略過重複或過期',k)
+            continue
+        pending.append(line)
+        print('新增候選',line)
+    if pending and args.apply:
+        file.parent.mkdir(exist_ok=True)
+        prefix='\n' if file.exists() and not file.read_bytes().endswith(b'\n') else ''
+        with file.open('a',encoding='utf8') as out:
+            out.write(prefix+'\n'.join(pending)+'\n')
+        print('寫入後總筆數',len(read(file)))
