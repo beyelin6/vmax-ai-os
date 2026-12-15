@@ -30,7 +30,7 @@ def run(root,a):
         return name+'（未找到，助手接手）'
     def emit(text):
         if a.output:
-            with Path(a.output).open('x',encoding='utf8') as out:
+            with core.open_output(a.output) as out:
                 out.write(text)
             print(a.output)
         else:
@@ -82,7 +82,7 @@ def run(root,a):
             raise SystemExit('請用 resume 匯出')
         p['updated']=today.isoformat()
         if a.apply:
-            folder.mkdir(exist_ok=True)
+            folder.mkdir(parents=True,exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=folder,mode='w',encoding='utf8',delete=False) as tmp:
                 json.dump(p,tmp,ensure_ascii=False,indent=2)
             Path(tmp.name).replace(path)

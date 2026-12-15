@@ -25,6 +25,7 @@ def snapshot(notes,a):
         files=[p for p in notes.rglob('*') if p.is_file() and p.suffix in ('.md','.json','.txt')]
         if not files or any(p.is_symlink() for p in notes.rglob('*')):
             raise SystemExit('沒有資料或含連結')
+        dest.parent.mkdir(parents=True,exist_ok=True)
         with zipfile.ZipFile(dest,'x',zipfile.ZIP_DEFLATED) as z:
             for p in files:
                 z.write(p,p.relative_to(notes).as_posix())
@@ -41,7 +42,7 @@ def snapshot(notes,a):
                     raise SystemExit('不支援的路徑')
             if z.testzip():
                 raise SystemExit('損壞的備份')
-            dest.mkdir()
+            dest.mkdir(parents=True)
             for n in names:
                 path=dest/n
                 path.parent.mkdir(exist_ok=True,parents=True)

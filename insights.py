@@ -70,10 +70,10 @@ def run(root,a,src):
         if start<=stamp<=today:
             weekly.append(line.split('｜'))
     errors=Counter(r[4] for r in weekly if r[1]=='錯誤')
-    report=[f'# VMAX 週報　{start} 至 {today}',f'經驗簿新增 {len(weekly)} 筆，錯誤 {sum(errors.values())} 筆，另有 {unknown} 筆日期未知。']
+    details=[]
     for cause,num in errors.items():
         if num>=2:
-            report.append(f'- 重複 {num} 次｜{cause}。下次先用一份副本重測。')
+            details.append(f'- 重複 {num} 次｜{cause}。下次先用一份副本重測。')
     rows=[]
     draft=None
     for name,g in groups.items():
@@ -92,11 +92,11 @@ def run(root,a,src):
                     recent.append(r)
             except ValueError:
                 unknown+=1
-                report.append(f'- {name} 有任務日期未知，未計入本週。')
+                details.append(f'- {name} 有任務日期未知，未計入本週。')
         if recent:
             wins=sum(r[6]=='成功' for r in recent)
             action='複驗最近失敗項目' if wins<len(recent) else '保留驗收證據'
-            report.append(f'- {name} 本週成功 {wins}/{len(recent)}。建議{action}。')
+            details.append(f'- {name} 本週成功 {wins}/{len(recent)}。建議{action}。')
         if eligible and name==a.keyword:
             r=good[-1]
             slug=hashlib.sha256(name.encode()).hexdigest()[:10]
@@ -111,6 +111,7 @@ description: 在指定情境複用已驗收方法「{name}」，使用前核對�
 3. 驗收依據：{r[5]}
 限制與反例：若輸入不符合上述情境或無法取得驗收證據，停止套用並標示待驗。
 """
+    report=[f'# VMAX 週報　{start} 至 {today}',f'經驗簿新增 {len(weekly)} 筆，錯誤 {sum(errors.values())} 筆，經驗簿與方法紀錄共計 {unknown} 筆日期未知。',*details]
     if a.action=='score':
         for row in rows:
             print(*row)
@@ -129,6 +130,6 @@ description: 在指定情境複用已驗收方法「{name}」，使用前核對�
 <small>VMAX　/　1.8　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
 <h2>方法成效</h2><div><table><tr><th>方法<th>成功／任務<th>成功率<th>改進<th>建議</tr>{body or '<tr><td colspan="5">尚無方法紀錄</td></tr>'}</table></div>
 <p>同方法、同任務只計最後一次結果。近七日新增 {len(weekly)} 筆經驗。</p></html>"""
-    with Path(a.output).open('x',encoding='utf8') as out:
+    with core.open_output(a.output) as out:
         out.write({'dashboard':html,'weekly':'\n'.join(report),'draft':draft}[a.action])
     print(a.output)

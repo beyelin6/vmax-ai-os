@@ -102,6 +102,6 @@ header{background:#123d42;color:white;padding:28px;border-radius:18px}h1{margin:
         html+='</tbody></table>'+('' if items else '尚無紀錄')+'</section>'
     html+="""
 <script>document.querySelector('input').oninput=function(){for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())}</script></html>"""
-    with Path(a.output).open('x',encoding='utf8') as out:
+    with core.open_output(a.output) as out:
         out.write(html)
     print(a.output)

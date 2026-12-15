@@ -3,7 +3,7 @@ from pathlib import Path
 with tempfile.TemporaryDirectory() as d:
     p=Path(d)
     def run(a,*args,fail=False):
-        r=subprocess.run([sys.executable,'vmax.py',a,d,*args],capture_output=True,text=True)
+        r=subprocess.run([sys.executable,'vmax.py',a,d,*args],capture_output=True,text=True,encoding='utf-8')
         assert r.returncode==int(fail),(r.stdout,r.stderr)
         return r.stdout+r.stderr
     assert run('install').count('已驗證')==11
@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as d:
     run('add',row)
     assert not run('list')
     run('add',row,'--apply')
-    f=p/'handoff.txt'
+    f=p/'exports/handoff.txt'
     run('export','E01','--output',f)
     assert '略過' in run('receive',f,'--apply')
     f.write_text(row.replace('01','02')+'\n'+row+'衝突',encoding='utf8')
@@ -55,8 +55,12 @@ with tempfile.TemporaryDirectory() as d:
     assert '75.0%' in run('score')
     run('draft','示範 · 試題校對','--output',p/'blocked',fail=True)
     run('draft','示範 · 圖例檢查','--output',p/'draft')
-    run('weekly','--output',p/'week')
-    assert '重複 2 次' in (p/'week').read_text(encoding='utf8')
+    with m.open('a',encoding='utf8') as out:
+        out.write('未知｜檢查｜T99｜簡報｜試排｜核對｜成功｜無\n')
+    run('weekly','--output',p/'reports/week')
+    assert '共計 1 筆日期未知' in (p/'reports/week').read_text(encoding='utf8')
+    run('weekly','--output',p/'reports/week',fail=True)
+    assert '重複 2 次' in (p/'reports/week').read_text(encoding='utf8')
     run('dashboard','--output',p/'demo.html')
     assert '暫停推薦' in (p/'demo.html').read_text(encoding='utf8')
     if '--demo' in sys.argv:
@@ -173,9 +177,9 @@ with tempfile.TemporaryDirectory() as d:
         run('interview','G01｜'+value,'--apply')
     text=run('recall','G01')
     assert '高一' in text and '50 分鐘' in text and '預覽' not in text
-    run('backup','--output',p/'notes.zip')
-    run('recover',p/'notes.zip','--output',p/'copy')
-    assert (p/'copy/interviews/G01.md').read_text(encoding='utf8').strip()==text.strip()
+    run('backup','--output',p/'archives/notes.zip')
+    run('recover',p/'archives/notes.zip','--output',p/'restored/copy')
+    assert (p/'restored/copy/interviews/G01.md').read_text(encoding='utf8').strip()==text.strip()
 print('1.7 OK')
 with tempfile.TemporaryDirectory() as d:
     p=Path(d)
@@ -195,7 +199,10 @@ with tempfile.TemporaryDirectory() as d:
     assert 'vmax-design' in run('route','品牌設計')
     assert 'vmax-social-slides' not in run('plan','A01｜只檢查地理簡報')
     assert 'vmax-grill'==run('route','請訪談我，設計一份簡報').strip()
-    for skip in ('無需訪談', '無須先訪談', '請勿找盲點', '不用挑戰假設'):
+    for skip in ('不要再進行任何訪談','無需訪談', '無須先訪談', '請勿找盲點', '不用挑戰假設'):
         assert '快速 ｜ vmax-review' in run('route',skip+'，只檢查簡報')
     assert run('route','不用簡報，請訪談我').strip()=='vmax-grill'
+with tempfile.TemporaryDirectory() as d:
+    run('plan','P01｜製作簡報','--apply')
+    assert '製作簡報' in run('resume','P01')
 print('1.8 OK')

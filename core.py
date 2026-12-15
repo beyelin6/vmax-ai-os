@@ -2,6 +2,11 @@ import re
 from datetime import date
 from pathlib import Path
 
+def open_output(filename):
+    path=Path(filename)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    return path.open('x',encoding='utf8')
+
 def health(target,source):
     seen={}
     if not target.is_dir():
@@ -66,7 +71,7 @@ def ledger(root,args):
         keys=list(dict.fromkeys(args.keyword.split(',')))
         if any(k not in local or not local[k][1] for k in keys):
             raise SystemExit('請指定存在且未過期的代號')
-        with Path(args.output).open('x',encoding='utf8') as out:
+        with open_output(args.output) as out:
             for k in keys:
                 print(local[k][0],file=out)
         return
