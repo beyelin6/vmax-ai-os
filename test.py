@@ -195,4 +195,7 @@ with tempfile.TemporaryDirectory() as d:
     assert 'vmax-design' in run('route','品牌設計')
     assert 'vmax-social-slides' not in run('plan','A01｜只檢查地理簡報')
     assert 'vmax-grill'==run('route','請訪談我，設計一份簡報').strip()
+    for skip in ('無需訪談', '無須先訪談', '請勿找盲點', '不用挑戰假設'):
+        assert '快速 ｜ vmax-review' in run('route',skip+'，只檢查簡報')
+    assert run('route','不用簡報，請訪談我').strip()=='vmax-grill'
 print('1.8 OK')

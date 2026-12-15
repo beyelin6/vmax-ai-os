@@ -30,7 +30,9 @@ def production(goal):
 def select(query,mode,skills):
     def has(pattern):
         return re.search(pattern,query,re.I)
-    if has('grill|訪談|挑戰假設|找盲點') and not has('(?:不要|不需|免|跳過|不用|不必).{0,4}(?:訪談|grill)'):
+    interview = r'(?:grill|訪談|挑戰假設|找盲點)'
+    opt_out = r'(?:不要|不需|無需|無須|不須|免|跳過|不用|不必|請勿)[^，。！？、,!?\n]{0,4}'
+    if has(interview) and not has(opt_out + interview):
         return '訪談',['vmax-grill']
     only=audit_only(query)
     audit=has('檢查|審查|校對|驗收|審核|品管')
