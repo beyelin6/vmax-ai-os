@@ -269,3 +269,67 @@ with tempfile.TemporaryDirectory() as d:
     assert core.same_text(b'first\r\nsecond',b'first\nsecond')
     assert not core.same_text(b'custom\r\n',b'original\n')
 print('1.8.1 OK')
+
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    n=p/'vmax-notes'
+    n.mkdir()
+    ledger=n/'ledger.md'
+    methods=n/'methods.md'
+    day=date.today()
+    stamp=day.strftime('%Y%m%d')
+    old=(day-timedelta(days=1)).strftime('%Y%m%d')
+    legacy=('\ufeff# 舊資料\r\n'+f'{day}｜圖例｜T0｜地理｜試排｜清晰｜成功｜留白').encode()
+    methods.write_bytes(legacy)
+    records=[f'{stamp}-R{i}｜歷史｜地理｜-｜復盤:地圖｜改版｜{status}:試印{i}'
+             for i,status in enumerate(['成功']*5+['失敗','失敗','待驗'])]
+    records.append(records[0].replace(stamp,old))
+    ledger.write_bytes(('\n'.join(records)+'\n').encode())
+    original=ledger.read_bytes()
+    def spec(i,t):
+        return f'{stamp}-R{i}｜圖例｜T{t}｜試排｜加粗'
+    assert '候選' in run('learn',spec(1,1))
+    assert '驗證' in run('learn',spec(7,7),'--apply',fail=True)
+    assert '阻止' in run('learn',spec(1,1)+token,'--apply',fail=True)
+    assert '遮罩' in run('learn',spec(1,1)+contact)
+    assert '請提供復盤代號' in run('learn',spec(1,1)+'｜錯欄','--apply',fail=True)
+    assert methods.read_bytes()==legacy
+    for i in range(1,5):
+        run('learn',spec(i,i),'--apply')
+    saved=methods.read_bytes()
+    assert saved.startswith(legacy+b'\n')
+    assert '略過' in run('learn',spec(1,1),'--apply')
+    assert '內容不同' in run('learn',spec(1,9),'--apply',fail=True)
+    assert '重測' in run('learn',spec(0,1),'--apply',fail=True)
+    assert methods.read_bytes()==saved
+    assert '可提案' in run('stats')
+    assert '5/5 100.0% 2 可擬草稿' in run('score')
+    run('draft','圖例','--output',p/'method.md')
+    assert '試印4' in (p/'method.md').read_text(encoding='utf8')
+    run('learn',spec(0,1),'--retest','--apply')
+    assert '5/5' in run('score')
+    assert '較早' in run('learn',spec(0,1).replace(stamp,old),'--retest','--apply',fail=True)
+    for i in (5,6):
+        run('learn',spec(i,i),'--apply')
+    assert '暫停推薦' in run('stats')
+    assert '5/7 71.4% 2 暫停推薦' in run('score')
+    run('weekly','--output',p/'weekly.md')
+    assert '本週成功 5/7' in (p/'weekly.md').read_text(encoding='utf8')
+    run('draft','圖例','--output',p/'blocked.md',fail=True)
+    assert not (p/'blocked.md').exists() and ledger.read_bytes()==original
+print('1.9 OK')
+
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    run('retro','地理｜圖例｜線條太細｜成功:試印清晰','--apply')
+    ledger=p/'vmax-notes/ledger.md'
+    key=ledger.read_text(encoding='utf8').split('｜')[0]
+    assert key in run('journal')
+    args=key+'｜線條檢查｜T01｜試印｜加粗'
+    run('learn',args)
+    assert not (p/'vmax-notes/methods.md').exists()
+    run('learn',args,'--apply')
+    assert '1/1 100.0%' in run('score')
+    run('dashboard','--output',p/'report.html')
+    assert '線條檢查' in (p/'report.html').read_text(encoding='utf8')
+print('1.9 retro to dashboard OK')

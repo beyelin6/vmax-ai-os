@@ -1,6 +1,7 @@
 from datetime import date,timedelta,datetime
 from html import escape
-from collections import defaultdict,Counter
+from collections import Counter
+import learning
 from pathlib import Path
 import tempfile,hashlib,core
 
@@ -44,17 +45,7 @@ def run(root,a,src):
         raise SystemExit('不讀取連結')
     today=date.today()
     start=today-timedelta(days=6)
-    groups=defaultdict(dict)
-    for i,line in enumerate(m.read_text(encoding='utf-8-sig').splitlines() if m.exists() else [],1):
-        if not line.strip() or line.startswith('#'):
-            continue
-        r=[v.strip() for v in line.split('｜')]
-        if len(r)!=8 or not all(r[:7]) or r[6] not in ('成功','失敗'):
-            print('忽略格式錯誤，需八欄，請核對全形 ｜，行號',i)
-            continue
-        g=groups[r[1]]
-        g.pop(r[2],None)
-        g[r[2]]=r
+    groups,_,_ = learning.read(m)
     ledger=core.read(l) if l.exists() else {}
     active=[s.split('｜') for s,ok in ledger.values() if ok]
     weekly=[]
@@ -76,10 +67,7 @@ def run(root,a,src):
     draft=None
     for name,g in groups.items():
         data=list(g.values())
-        good=[r for r in data if r[6]=='成功']
-        changes={r[7] for r in good}-{'','無','-','無改進'}
-        stop=len(data)>=2 and all(r[6]=='失敗' for r in data[-2:])
-        eligible=not stop and len(good)>=5 and len(changes)>=2
+        good,changes,stop,eligible = learning.metrics(data)
         status='暫停推薦' if stop else '可擬草稿' if eligible else '繼續累積'
         rate=100*len(good)/len(data)
         rows.append((name,f'{len(good)}/{len(data)}',f'{rate:.1f}%',len(changes),status))
@@ -125,7 +113,7 @@ description: 在指定情境複用已驗收方法「{name}」，使用前核對�
     body=''.join('<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>' for row in rows)
     html=f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 成效總覽</title>
 <style>body{{max-width:950px;margin:6vh auto;padding:20px;background:#f0f5f5;color:#123646;font:16px/1.8 sans-serif}}section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}}article,table{{background:white;border-radius:14px;padding:20px}}article:first-child{{background:#124a50;color:white}}b{{display:block;font-size:36px}}table{{width:100%;text-align:left}}td,th{{padding:10px;border-bottom:1px solid #def}}div{{overflow:auto}}small{{letter-spacing:2px}}</style>
-<small>VMAX　/　1.8.1　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
+<small>VMAX　/　1.9　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
 <h2>方法成效</h2><div><table><tr><th>方法<th>成功／任務<th>成功率<th>改進<th>建議</tr>{body or '<tr><td colspan="5">尚無方法紀錄</td></tr>'}</table></div>
 <p>同方法、同任務只計最後一次結果。近七日新增 {len(weekly)} 筆經驗。</p></html>"""
     with core.open_output(a.output) as out:

@@ -1,5 +1,5 @@
 import core
-"""VMAX 1.8.1 — offline project tools."""
+"""VMAX 1.9 — offline project tools."""
 import argparse
 import sys
 
@@ -9,11 +9,11 @@ for stream in (sys.stdout,sys.stderr):
 from pathlib import Path
 import shutil
 import tempfile
-from collections import defaultdict
+import learning
 
 source = Path(__file__).resolve().parent / 'skills'
-parser = argparse.ArgumentParser(description='VMAX 1.8.1 離線管理')
-parser.add_argument('action', choices=['check','install','find','stats','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
+parser = argparse.ArgumentParser(description='VMAX 1.9 離線管理')
+parser.add_argument('action', choices=['check','install','find','stats','learn','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
 parser.add_argument('project', type=Path)
 parser.add_argument('keyword', nargs='?', default='')
 parser.add_argument('--skills-dir', type=Path, help='指定已有的技能目錄，例如 Muse')
@@ -21,7 +21,10 @@ parser.add_argument('--apply',action='store_true')
 parser.add_argument('--confirm-contact',action='store_true',help='確認以明文保存電話或 Email')
 parser.add_argument('--output')
 parser.add_argument('--mode',choices=['quick','deep','auto'],default='auto')
+parser.add_argument('--retest',action='store_true',help='確認 learn 追加同任務的新結果')
 args = parser.parse_args()
+if args.retest and args.action!='learn':
+    parser.error('--retest 僅供 learn 使用')
 if args.action in ('add','receive','export','route') and not args.keyword:
     parser.error('請指定資料')
 if args.action=='export' and not args.output:
@@ -65,35 +68,30 @@ def update():
             print('已驗證',dest)
 
 def notes():
-    groups = defaultdict(dict)
-    count = 0
-    for name in ['methods','preferences']:
-        path = root/'vmax-notes'/(name+'.md')
-        if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
-            continue
-        for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
-            if args.action=='find':
+    if args.action=='learn':
+        return learning.learn(root/'vmax-notes',args)
+    if args.action=='find':
+        count = 0
+        for name in ['methods','preferences']:
+            path = root/'vmax-notes'/(name+'.md')
+            if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+                continue
+            for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
                 if args.keyword.casefold() in line.casefold():
                     print(path.name,i,line)
                     count += 1
-            elif name=='methods' and line.strip() and not line.startswith('#'):
-                row = [v.strip() for v in line.split('｜')]
-                if len(row)!=8 or not all(row[:7]) or row[6] not in ('成功','失敗'):
-                    print('未計入，需八欄，請核對格式及全形 ｜',i)
-                    continue
-                groups[row[1]].pop(row[2],None)
-                groups[row[1]][row[2]] = row[6:]
-    if args.action=='find' and not count:
-        print('查無紀錄')
+        if not count:
+            print('查無紀錄')
+        return
+    groups,_,_ = learning.read(root/'vmax-notes'/'methods.md')
     for method,tasks in groups.items():
-        good = [change for result,change in tasks.values() if result=='成功']
-        changes = set(good)-{'','無','-','無改進'}
-        if [v[0] for v in tasks.values()][-2:]==['失敗','失敗']:
+        good,changes,stop,eligible = learning.metrics(list(tasks.values()))
+        if stop:
             print(method,'暫停推薦')
             continue
         print(method,'成功',len(good),'改進',len(changes),
-              '可提案' if len(good)>=5 and len(changes)>=2 else '繼續累積')
-    if args.action=='stats' and not groups:
+              '可提案' if eligible else '繼續累積')
+    if not groups:
         print('尚無有效方法紀錄')
 
 if args.action in ('discover','doctor','interview','recall','backup','recover','route'):
