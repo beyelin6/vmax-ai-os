@@ -333,3 +333,81 @@ with tempfile.TemporaryDirectory() as d:
     run('dashboard','--output',p/'report.html')
     assert '線條檢查' in (p/'report.html').read_text(encoding='utf8')
 print('1.9 retro to dashboard OK')
+
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    n=p/'vmax-notes'
+    student='學生姓名測試座號5號'
+    assert '阻止' in run('interview','G00｜三年二班','--apply',fail=True)
+    run('plan','G01｜製作講義','--apply')
+    project=n/'projects/G01.json'
+    previous=project.read_bytes()
+    hand=p/'incoming.txt'
+    sensitive='E02｜錯誤｜地理｜-｜'+student+'｜整理｜待驗'
+    hand.write_text('E01｜錯誤｜地理｜-｜測試｜整理｜待驗\n'+sensitive,encoding='utf8')
+    for action,value in [('add',sensitive),('interview','G01｜'+student),
+                         ('plan','G02｜'+student),('done','G01｜1｜'+student),
+                         ('sync',hand),('receive',hand)]:
+        preview=run(action,value)
+        assert student not in preview and '遮罩' in preview
+        result=run(action,value,'--apply','--confirm-contact',fail=True)
+        assert '阻止' in result and student not in result
+    assert project.read_bytes()==previous and not (n/'projects/G02.json').exists()
+    assert not (n/'ledger.md').exists() and not (n/'interviews').exists()
+    run('add','P01｜永久｜地理｜-｜'+contact+'｜整理｜待驗','--apply','--confirm-contact')
+    for command in [('list',),('search','demo')]:
+        assert contact not in run(*command)
+        assert contact in run(*command,'--reveal')
+    assert not (n/'.write.lock').exists()
+    # The project root may be mounted, but links below it must still be rejected.
+    with patch.object(Path,'is_junction',lambda self:self==p,create=True):
+        core.check_output(n/'ledger.md',p)
+    with patch.object(Path,'is_junction',lambda self:self==n,create=True):
+        try:
+            core.check_output(n/'ledger.md',p)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError('nested junction accepted')
+
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    n=p/'vmax-notes'
+    n.mkdir()
+    ledger=n/'ledger.md'
+    methods=n/'methods.md'
+    ledger.write_text('20261201-R01｜歷史｜地理｜-｜復盤:地圖｜修正｜成功:清晰\n',encoding='utf8')
+    assert '阻止' in run('learn','20261201-R01｜地圖｜A｜試排｜'+student,'--apply',fail=True)
+    assert not methods.exists()
+    rows=[f'2026-12-10｜地圖｜T{i}｜地理｜試印｜清晰｜成功｜調整{i%2}' for i in range(5)]
+    methods.write_text('\n'.join(rows),encoding='utf8')
+    run('draft','地圖','--slug','map-legend','--output',p/'draft.md')
+    draft=(p/'draft.md').read_text(encoding='utf8')
+    assert 'name: vmax-map-legend' in draft and '## 測試案例' in draft
+    run('draft','地圖','--slug','bad name','--output',p/'bad.md',fail=True)
+    with methods.open('a',encoding='utf8') as out:
+        for i in (5,6):
+            out.write(f'\n2026-12-15｜地圖｜T{i}｜地理｜試印｜裁切｜失敗｜無')
+    run('learn','20261201-R01｜地圖｜T7｜試排｜留白','--apply')
+    data=methods.read_text(encoding='utf8')
+    assert '[vmax-retro:20261201-R01]' in data and '# vmax-retro' not in data
+    for action in ('stats','score','recommend'):
+        assert '暫停推薦' in run(action)
+    run('draft','地圖','--output',p/'blocked.md',fail=True)
+    assert '內容不同' in run('learn','20261201-R01｜地圖｜T8｜試排｜留白','--apply',fail=True)
+    methods.write_text(data.replace('2026-12-01｜','# vmax-retro 20261201-R01\n2026-12-01｜').replace('[vmax-retro:20261201-R01] ',''),encoding='utf8')
+    assert '略過' in run('learn','20261201-R01｜地圖｜T7｜試排｜留白','--apply')
+    assert '6/8' in run('score')
+
+with tempfile.TemporaryDirectory() as d:
+    def parallel(commands):
+        children=[subprocess.Popen([sys.executable,'vmax.py',action,d,value,'--apply'],
+                  stdout=subprocess.PIPE,stderr=subprocess.PIPE) for action,value in commands]
+        for child in children:
+            output=child.communicate(timeout=25)
+            assert child.returncode==0,output
+    parallel([('add',f'20261215-R{i}｜歷史｜地理｜-｜復盤:地圖｜調整｜成功:清晰') for i in range(8)])
+    parallel([('learn',f'20261215-R{i}｜地圖｜T{i}｜試印｜加粗') for i in range(8)])
+    assert len(run('list').splitlines())==8 and '8/8' in run('score')
+    assert not (Path(d)/'vmax-notes/.write.lock').exists()
+print('1.9.1 OK')

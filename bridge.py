@@ -1,4 +1,5 @@
 import sqlite3
+import hashlib
 from collections import defaultdict
 from pathlib import Path
 import core
@@ -42,7 +43,7 @@ def run(root,a):
     target=a.skills_dir or root/'.agents/skills'
     if a.action=='profile':
         for entry in extract(local):
-            print(*entry)
+            print(core.display(" ".join(entry),a))
         conflicts(extract(local))
         return
     if a.action=='conflicts':
@@ -72,9 +73,7 @@ def run(root,a):
             raise SystemExit('取消寫入，請核對差異')
         if a.apply and pending:
             notes.mkdir(exist_ok=True)
-            prefix='\n' if file.exists() and not file.read_bytes().endswith(b'\n') else ''
-            with file.open('a',encoding='utf8') as out:
-                out.write(prefix+'\n'.join(pending)+'\n')
+            core.append_text(file,'\n'.join(pending)+'\n')
             saved=core.read(file)
             if any(saved.get(k)!=v for k,v in incoming.items() if v[1]):
                 raise SystemExit('讀回失敗')
@@ -96,11 +95,16 @@ def run(root,a):
     conn=sqlite3.connect(db)
     with conn:
         conn.execute('CREATE TABLE IF NOT EXISTS vmax_memory(src TEXT,id TEXT,body TEXT,folded TEXT,PRIMARY KEY(src,id))')
-        conn.execute('DELETE FROM vmax_memory')
-        conn.executemany('INSERT INTO vmax_memory VALUES(?,?,?,?)',rows)
+        conn.execute('CREATE TABLE IF NOT EXISTS vmax_snapshot(digest TEXT)')
+        digest=hashlib.sha256(repr(rows).encode('utf8')).hexdigest()
+        if a.action=='index' or conn.execute('SELECT digest FROM vmax_snapshot').fetchone()!=(digest,):
+            conn.execute('DELETE FROM vmax_memory')
+            conn.executemany('INSERT INTO vmax_memory VALUES(?,?,?,?)',rows)
+            conn.execute('DELETE FROM vmax_snapshot')
+            conn.execute('INSERT INTO vmax_snapshot VALUES(?)',(digest,))
     print('索引筆數',len(rows))
     if a.action=='search':
         score='+'.join('(instr(folded,?)>0)' for _ in terms)
         for row in conn.execute(f'SELECT {score} AS score,src,id,body FROM vmax_memory WHERE score>0 ORDER BY score DESC,src,id LIMIT 30',terms):
-            print(*row)
+            print(*row[:2],core.display(" ".join(row[2:]),a))
     conn.close()

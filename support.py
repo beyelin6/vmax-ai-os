@@ -19,7 +19,7 @@ def snapshot(notes,a):
     if not a.output:
         raise SystemExit('請指定 --output 新檔或新目錄')
     dest=Path(a.output)
-    core.check_output(dest)
+    core.check_output(dest.absolute(),notes.parent if '..' not in dest.parts else None)
     if a.action=='backup':
         if not notes.is_dir() or notes in dest.resolve().parents:
             raise SystemExit('請確認記憶目錄並將備份存到目錄外')
@@ -63,20 +63,19 @@ def run(root,a,source):
         if not re.fullmatch('[A-Za-z0-9_-]{1,60}',key) or folder.is_symlink():
             raise SystemExit('請確認訪談代號或目錄')
         file=folder/(key+'.md')
-        if file.is_symlink():
-            raise SystemExit('略過連結')
+        core.check_output(file,root)
         if a.action=='recall':
             if not file.is_file():
                 raise SystemExit('無此訪談')
-            print(file.read_text(encoding='utf8'))
+            print(core.display(file.read_text(encoding='utf8'),a))
             return
         if not body.strip():
             raise SystemExit('請提供交接摘要')
+        core.preview(key,a)
         print('本次摘要',core.preview(body,a))
         if a.apply:
             folder.mkdir(parents=True,exist_ok=True)
-            with file.open('a',encoding='utf8') as out:
-                out.write('\n## '+datetime.now().isoformat(timespec='seconds')+'\n'+body+'\n')
+            core.append_text(file,'\n## '+datetime.now().isoformat(timespec='seconds')+'\n'+body+'\n')
             print('已追加',file)
         return
     target=a.skills_dir or root/'.agents/skills'
@@ -107,7 +106,7 @@ def run(root,a,source):
         for k,(line,live) in records.items():
             r=line.split('｜')
             if live and r[1]=='錯誤':
-                print('修正參考',k,r[4],r[5],r[6])
+                print('修正參考',core.display(' '.join([k,*r[4:]]),a))
     else:
         print('未讀到經驗簿')
     if target.is_dir():

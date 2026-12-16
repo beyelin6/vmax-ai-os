@@ -6,7 +6,7 @@ import core
 MARKER = '# vmax-retro '
 
 def read(path):
-    core.check_output(path)
+    core.check_output(path,path.parent.parent)
     original = path.read_bytes() if path.exists() else b''
     groups, sources = {}, {}
     source = None
@@ -21,7 +21,17 @@ def read(path):
             print('忽略格式錯誤，需八欄，請核對全形 ｜，行號',i)
             source = None
             continue
+        inline = re.fullmatch(r'\[vmax-retro:([A-Za-z0-9_-]+)\] (.+)',row[5])
+        if inline:
+            if source and source!=inline[1]:
+                raise SystemExit(f'來源標記衝突，請核對第 {i} 行')
+            source,row[5] = inline.groups()
         if source:
+            if source in sources:
+                if sources[source]!=row:
+                    raise SystemExit(f'同一復盤對應不同紀錄，請核對第 {i} 行')
+                source = None
+                continue
             sources[source] = row
             source = None
         tasks = groups.setdefault(row[1],{})
@@ -29,7 +39,15 @@ def read(path):
         tasks[row[2]] = row
     return groups,sources,original
 
+def chronological(row):
+    try:
+        return datetime.strptime(row[0],'%Y-%m-%d')
+    except ValueError:
+        return datetime.min
+
 def metrics(data):
+    # Stable sorting keeps the file order for ties. Undated rows cannot lift a dated stop.
+    data = sorted(data,key=chronological)
     good = [r for r in data if r[6]=='成功']
     changes = {r[7] for r in good}-{'','無','-','無改進'}
     stop = len(data)>=2 and all(r[6]=='失敗' for r in data[-2:])
@@ -41,7 +59,7 @@ def learn(notes,args):
         raise SystemExit('請提供復盤代號｜方法｜任務代號｜可重現步驟｜改進（沒有填 -）')
     key,method,task,steps,change = parts
     ledger = notes/'ledger.md'
-    core.check_output(ledger)
+    core.check_output(ledger,notes.parent)
     records = core.read(ledger) if ledger.is_file() else {}
     if key not in records or not re.fullmatch(r'\d{8}-[A-Za-z0-9_-]+',key):
         raise SystemExit('請指定有日期的復盤代號')
@@ -75,8 +93,9 @@ def learn(notes,args):
             raise SystemExit('原任務日期無效，請先核對')
         if stamp < previous.isoformat():
             raise SystemExit('不可用較早的復盤取代新結果')
-    line = '｜'.join(row)
-    entry = MARKER+key+'\n'+line
+    stored = row.copy()
+    stored[5] = f'[vmax-retro:{key}] '+proof.strip()
+    entry = '｜'.join(stored)
     print('重測候選' if current else '方法候選',core.preview(entry,args))
     if args.apply:
         prefix = b'\n' if original and not original.endswith(b'\n') else b''

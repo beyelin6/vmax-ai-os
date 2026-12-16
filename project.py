@@ -30,11 +30,11 @@ def run(root,a):
         return name+'（未找到，助手接手）'
     def emit(text):
         if a.output:
-            with core.open_output(a.output) as out:
+            with core.open_output(a.output,root) as out:
                 out.write(text)
             print(a.output)
         else:
-            print(text)
+            print(core.display(text,a))
     if a.action=='maintain':
         lines=[f'# VMAX 維護報告　{today}']
         for path in sorted(folder.glob('*.json')):
@@ -59,6 +59,7 @@ def run(root,a):
     if not re.fullmatch('[A-Za-z0-9_-]{1,60}',key):
         raise SystemExit('請指定英數專案代號')
     path=folder/(key+'.json')
+    core.check_output(path,root)
     if path.is_symlink():
         raise SystemExit('不處理連結')
     if a.action=='plan':
@@ -80,6 +81,12 @@ def run(root,a):
     if a.action in ('plan','done'):
         if a.output:
             raise SystemExit('請用 resume 匯出')
+        candidate=key+'｜'+json.dumps(p,ensure_ascii=False)
+        checked=core.preview(candidate,a)
+        if checked!=candidate:
+            print(checked)
+            if not a.apply:
+                return
         p['updated']=today.isoformat()
         if a.apply:
             folder.mkdir(parents=True,exist_ok=True)
@@ -101,6 +108,6 @@ def run(root,a):
         lines.append('相關經驗 '+k+' → '+text)
     if a.action=='graph':
         emit("""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 專案圖</title>
-<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　1.9<h2>"""+escape(lines[0][2:])+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(lines[2+len(cards):]))+'</footer></html>')
+<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　1.9.1<h2>"""+escape(lines[0][2:])+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(lines[2+len(cards):]))+'</footer></html>')
     else:
         emit('\n'.join(lines))

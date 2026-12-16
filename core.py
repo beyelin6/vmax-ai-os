@@ -1,5 +1,7 @@
 import re
 import tempfile
+import time
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -10,7 +12,7 @@ BLOCKED = re.compile(
     r'(?:api[_ -]?key|access[_ -]?token|bearer|金鑰)\s*[:=：]?\s*["\x27]?[a-z0-9._/-]{8,}', re.I)
 CONTACT = re.compile(
     r'[\w.+-]{1,128}@[\w.-]+\.[a-z]{2,}|(?<!\d)(?:0|\+?886[ -]?)9(?:[ -]?\d){8}(?!\d)', re.I)
-STUDENT = re.compile(r'學生姓名|姓名[：:]|座號|\d+年\d+班|班級[：:]')
+STUDENT = re.compile(r'學生姓名|姓名\s*[：:]|座號|[一二三四五六七八九十0-9]+年[一二三四五六七八九十甲乙丙丁0-9]+班|班級\s*[：:]')
 
 def safe_key(key):
     return '[已遮罩]' if BLOCKED.search(key) or CONTACT.search(key) else key
@@ -20,13 +22,51 @@ def preview(text, args):
         if args.apply:
             raise SystemExit('疑似身分證字號或金鑰，已阻止寫入。請先移除或遮罩。')
         return '[已遮罩，疑似身分證字號或金鑰，不可寫入]'
+    if STUDENT.search(text):
+        if args.apply:
+            raise SystemExit('疑似學生資料，已阻止寫入。請先去識別化。')
+        return '[已遮罩，疑似學生資料，不可寫入]'
     if CONTACT.search(text):
         if args.apply and not args.confirm_contact:
             raise SystemExit('疑似電話或 Email，請去識別化。確需明文保存請加 --confirm-contact。')
         return '[已遮罩，含聯絡資訊，明文保存需 --confirm-contact]'
-    if STUDENT.search(text):
-        return '[已遮罩，可能含學生資料，請先去識別化]'
     return text
+
+def display(text,args):
+    if not args.reveal and (BLOCKED.search(text) or STUDENT.search(text) or CONTACT.search(text)):
+        return '[已遮罩，含敏感資訊]'
+    return text
+
+def append_text(path,text):
+    original = path.read_bytes() if path.exists() else b''
+    prefix = b'\n' if original and not original.endswith(b'\n') else b''
+    replace_bytes(path,original+prefix+text.encode('utf8'))
+
+@contextmanager
+def memory_access(root,args):
+    notes = root/'vmax-notes'
+    writes = {'learn','add','receive','sync','flow','retro','use','plan','done','interview'}
+    if args.action not in ('install','check','health','restore'):
+        check_output(notes,root)
+    if not ((args.apply and args.action in writes) or args.action in ('index','search')):
+        yield
+        return
+    notes.mkdir(exist_ok=True)
+    lock = notes/'.write.lock'
+    deadline = time.monotonic()+8
+    while True:
+        try:
+            handle = lock.open('x')
+            break
+        except FileExistsError:
+            if time.monotonic()>=deadline:
+                raise SystemExit('記憶目錄忙碌，請確認其他程序已結束後檢查 .write.lock')
+            time.sleep(0.05)
+    try:
+        handle.close()
+        yield
+    finally:
+        lock.unlink(missing_ok=True)
 
 def same_text(a,b):
     return a.replace(b'\r\n',b'\n') == b.replace(b'\r\n',b'\n')
@@ -41,14 +81,16 @@ def replace_bytes(path,data):
         Path(tmp.name).unlink(missing_ok=True)
         raise
 
-def check_output(path):
+def check_output(path,root=None):
     for part in (path,*path.parents):
+        if part==root:
+            break
         if part.is_symlink() or getattr(part,'is_junction',lambda: False)():
             raise SystemExit('輸出路徑不可經過連結')
 
-def open_output(filename):
-    path=Path(filename)
-    check_output(path)
+def open_output(filename,root=None):
+    path=Path(filename).absolute()
+    check_output(path,root if '..' not in path.parts else None)
     path.parent.mkdir(parents=True,exist_ok=True)
     return path.open('x',encoding='utf8')
 
@@ -116,14 +158,14 @@ def ledger(root,args):
         keys=list(dict.fromkeys(args.keyword.split(',')))
         if any(k not in local or not local[k][1] for k in keys):
             raise SystemExit('請指定存在且未過期的代號')
-        with open_output(args.output) as out:
+        with open_output(args.output,root) as out:
             for k in keys:
                 print(local[k][0],file=out)
         return
     if args.action=='list':
         for line,active in local.values():
             if active and args.keyword in line:
-                print(line)
+                print(display(line,args))
         return
     if args.action=='receive':
         rows=read(Path(args.keyword))
@@ -146,7 +188,5 @@ def ledger(root,args):
         print('新增候選',preview(line,args))
     if pending and args.apply:
         file.parent.mkdir(exist_ok=True)
-        prefix='\n' if file.exists() and not file.read_bytes().endswith(b'\n') else ''
-        with file.open('a',encoding='utf8') as out:
-            out.write(prefix+'\n'.join(pending)+'\n')
+        append_text(file,'\n'.join(pending)+'\n')
         print('寫入後總筆數',len(read(file)))

@@ -3,7 +3,7 @@ from html import escape
 from collections import Counter
 import learning
 from pathlib import Path
-import tempfile,hashlib,core
+import tempfile,hashlib,core,re
 
 def restore(root,target,src,a):
     folder=Path(a.keyword).resolve()
@@ -85,7 +85,9 @@ def run(root,a,src):
             details.append(f'- {name} 本週成功 {wins}/{len(recent)}。建議{action}。')
         if eligible and name==a.keyword:
             r=good[-1]
-            slug=hashlib.sha256(name.encode()).hexdigest()[:10]
+            slug=a.slug if a.slug is not None else hashlib.sha256(name.encode()).hexdigest()[:10]
+            if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug) or len(slug)>58:
+                raise SystemExit('短名限 1 至 58 個小寫英數字及字間連字號')
             draft=f"""---
 name: vmax-{slug}
 description: 在指定情境複用已驗收方法「{name}」，使用前核對適用條件。
@@ -96,6 +98,11 @@ description: 在指定情境複用已驗收方法「{name}」，使用前核對�
 2. 核對歷次改進：{'、'.join(sorted(changes))}
 3. 驗收依據：{r[5]}
 限制與反例：若輸入不符合上述情境或無法取得驗收證據，停止套用並標示待驗。
+
+## 測試案例
+- 正例：用去識別的「{r[3]}」副本執行「{r[4]}」，預期取得「{r[5]}」。
+- 反例：移除必要的驗收證據，預期停止套用並標示待驗。
+- 人工複核：記錄實際結果與差異，核對改進是否實質不同及既有技能是否重複。
 """
     report=[f'# VMAX 週報　{start} 至 {today}',f'經驗簿新增 {len(weekly)} 筆，錯誤 {sum(errors.values())} 筆，經驗簿與方法紀錄共計 {unknown} 筆日期未知。',*details]
     if a.action=='score':
@@ -113,9 +120,9 @@ description: 在指定情境複用已驗收方法「{name}」，使用前核對�
     body=''.join('<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>' for row in rows)
     html=f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 成效總覽</title>
 <style>body{{max-width:950px;margin:6vh auto;padding:20px;background:#f0f5f5;color:#123646;font:16px/1.8 sans-serif}}section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}}article,table{{background:white;border-radius:14px;padding:20px}}article:first-child{{background:#124a50;color:white}}b{{display:block;font-size:36px}}table{{width:100%;text-align:left}}td,th{{padding:10px;border-bottom:1px solid #def}}div{{overflow:auto}}small{{letter-spacing:2px}}</style>
-<small>VMAX　/　1.9　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
+<small>VMAX　/　1.9.1　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
 <h2>方法成效</h2><div><table><tr><th>方法<th>成功／任務<th>成功率<th>改進<th>建議</tr>{body or '<tr><td colspan="5">尚無方法紀錄</td></tr>'}</table></div>
 <p>同方法、同任務只計最後一次結果。近七日新增 {len(weekly)} 筆經驗。</p></html>"""
-    with core.open_output(a.output) as out:
+    with core.open_output(a.output,root) as out:
         out.write({'dashboard':html,'weekly':'\n'.join(report),'draft':draft}[a.action])
     print(a.output)

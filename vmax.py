@@ -1,5 +1,5 @@
 import core
-"""VMAX 1.9 — offline project tools."""
+"""VMAX 1.9.1 — offline project tools."""
 import argparse
 import sys
 
@@ -12,7 +12,7 @@ import tempfile
 import learning
 
 source = Path(__file__).resolve().parent / 'skills'
-parser = argparse.ArgumentParser(description='VMAX 1.9 離線管理')
+parser = argparse.ArgumentParser(description='VMAX 1.9.1 離線管理')
 parser.add_argument('action', choices=['check','install','find','stats','learn','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
 parser.add_argument('project', type=Path)
 parser.add_argument('keyword', nargs='?', default='')
@@ -20,9 +20,13 @@ parser.add_argument('--skills-dir', type=Path, help='指定已有的技能目錄
 parser.add_argument('--apply',action='store_true')
 parser.add_argument('--confirm-contact',action='store_true',help='確認以明文保存電話或 Email')
 parser.add_argument('--output')
+parser.add_argument('--reveal',action='store_true',help='顯示查詢中的敏感原文')
+parser.add_argument('--slug',help='草稿英文短名，例如 map-legend')
 parser.add_argument('--mode',choices=['quick','deep','auto'],default='auto')
 parser.add_argument('--retest',action='store_true',help='確認 learn 追加同任務的新結果')
 args = parser.parse_args()
+if args.slug is not None and args.action!='draft':
+    parser.error('--slug 僅供 draft 使用')
 if args.retest and args.action!='learn':
     parser.error('--retest 僅供 learn 使用')
 if args.action in ('add','receive','export','route') and not args.keyword:
@@ -49,7 +53,7 @@ def update():
             if not any(core.same_text(dest.read_bytes(),b.read_bytes()) for b in (source.parent/'baseline'/src.parent.name).glob('*.txt')):
                 print('保留自訂或未知版本',dest)
                 continue
-            print('可升級至 1.8',dest)
+            print('可升級至 1.8（現行技能版）',dest)
             if args.action == 'install':
                 if not backup:
                     backup = Path(tempfile.mkdtemp(prefix='vmax-backup-',dir=root))
@@ -78,7 +82,7 @@ def notes():
                 continue
             for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
                 if args.keyword.casefold() in line.casefold():
-                    print(path.name,i,line)
+                    print(path.name,i,core.display(line,args))
                     count += 1
         if not count:
             print('查無紀錄')
@@ -94,29 +98,30 @@ def notes():
     if not groups:
         print('尚無有效方法紀錄')
 
-if args.action in ('discover','doctor','interview','recall','backup','recover','route'):
-    import support
-    support.run(root,args,source)
-elif args.action in ('plan','done','resume','graph','maintain'):
-    import project
-    project.run(root,args)
-elif args.action in ('panel','rank','journal','workflows','portrait','recommend','flow','retro','use'):
-    import evolve
-    evolve.run(root,args,source)
-elif args.action in ('index','search','profile','conflicts','sync'):
-    import bridge
-    bridge.run(root,args)
-elif args.action in ('dashboard','weekly','draft','restore','score'):
-    import insights
-    insights.run(root,args,source)
-elif args.action=='health':
-    core.health(args.skills_dir or root/'.agents'/'skills',source)
-    update()
-elif args.action in ('list','add','export','receive'):
-    core.ledger(root,args)
-elif args.action in ('check','install'):
-    update()
-elif args.action=='find' and not args.keyword.strip():
-    parser.error('請提供搜尋詞')
-else:
-    notes()
+with core.memory_access(root,args):
+    if args.action in ('discover','doctor','interview','recall','backup','recover','route'):
+        import support
+        support.run(root,args,source)
+    elif args.action in ('plan','done','resume','graph','maintain'):
+        import project
+        project.run(root,args)
+    elif args.action in ('panel','rank','journal','workflows','portrait','recommend','flow','retro','use'):
+        import evolve
+        evolve.run(root,args,source)
+    elif args.action in ('index','search','profile','conflicts','sync'):
+        import bridge
+        bridge.run(root,args)
+    elif args.action in ('dashboard','weekly','draft','restore','score'):
+        import insights
+        insights.run(root,args,source)
+    elif args.action=='health':
+        core.health(args.skills_dir or root/'.agents'/'skills',source)
+        update()
+    elif args.action in ('list','add','export','receive'):
+        core.ledger(root,args)
+    elif args.action in ('check','install'):
+        update()
+    elif args.action=='find' and not args.keyword.strip():
+        parser.error('請提供搜尋詞')
+    else:
+        notes()
