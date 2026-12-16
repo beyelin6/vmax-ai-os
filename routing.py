@@ -31,8 +31,14 @@ def select(query,mode,skills):
     def has(pattern):
         return re.search(pattern,query,re.I)
     interview = r'(?:grill|訪談|挑戰假設|找盲點)'
-    opt_out = r'(?:不要|不需|無需|無須|不須|免|跳過|不用|不必|請勿)[^，。！？、,!?\n]*'
-    if has(interview) and not has(opt_out + interview):
+    opt_out = r'不要|不需|無需|無須|不須|免|跳過|不用|不必|請勿'
+    # Only a clause mentioning an interview changes the previous decision.
+    requested = False
+    for clause in re.split(r'[，。！？、,!?；;\n]|但是|但|不過|改為|改成',query):
+        match = re.search(interview,clause,re.I)
+        if match:
+            requested = not re.search(opt_out,clause[:match.start()])
+    if requested:
         return '訪談',['vmax-grill']
     only=audit_only(query)
     audit=has('檢查|審查|校對|驗收|審核|品管')

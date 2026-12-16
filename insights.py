@@ -16,7 +16,7 @@ def restore(root,target,src,a):
             raise SystemExit('無法驗證 '+f.name)
         known=[original.read_bytes()]+[b.read_bytes() for b in (src.parent/'baseline'/f.stem).glob('*.txt')]
         old,new=dest.read_bytes(),f.read_bytes()
-        if old not in known or new not in known:
+        if not all(any(core.same_text(data,k) for k in known) for data in (old,new)):
             raise SystemExit('自訂或未知版本，取消還原 '+f.name)
         if old!=new:
             plan.append((dest,old,new))
@@ -29,9 +29,7 @@ def restore(root,target,src,a):
         for dest,old,new in plan:
             (backup/(dest.parent.name+'.txt')).write_bytes(old)
         for dest,old,new in plan:
-            with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as tmp:
-                tmp.write(new)
-            Path(tmp.name).replace(dest)
+            core.replace_bytes(dest,new)
             if dest.read_bytes()!=new:
                 raise SystemExit('讀回失敗 '+str(dest))
             print('已還原',dest)
@@ -52,7 +50,7 @@ def run(root,a,src):
             continue
         r=[v.strip() for v in line.split('｜')]
         if len(r)!=8 or not all(r[:7]) or r[6] not in ('成功','失敗'):
-            print('忽略格式錯誤',i)
+            print('忽略格式錯誤，需八欄，請核對全形 ｜，行號',i)
             continue
         g=groups[r[1]]
         g.pop(r[2],None)
@@ -127,7 +125,7 @@ description: 在指定情境複用已驗收方法「{name}」，使用前核對�
     body=''.join('<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>' for row in rows)
     html=f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 成效總覽</title>
 <style>body{{max-width:950px;margin:6vh auto;padding:20px;background:#f0f5f5;color:#123646;font:16px/1.8 sans-serif}}section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}}article,table{{background:white;border-radius:14px;padding:20px}}article:first-child{{background:#124a50;color:white}}b{{display:block;font-size:36px}}table{{width:100%;text-align:left}}td,th{{padding:10px;border-bottom:1px solid #def}}div{{overflow:auto}}small{{letter-spacing:2px}}</style>
-<small>VMAX　/　1.8　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
+<small>VMAX　/　1.8.1　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
 <h2>方法成效</h2><div><table><tr><th>方法<th>成功／任務<th>成功率<th>改進<th>建議</tr>{body or '<tr><td colspan="5">尚無方法紀錄</td></tr>'}</table></div>
 <p>同方法、同任務只計最後一次結果。近七日新增 {len(weekly)} 筆經驗。</p></html>"""
     with core.open_output(a.output) as out:

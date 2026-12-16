@@ -14,7 +14,7 @@ def run(root,a,source):
     if a.action in ('flow','retro','use'):
         values=[x.strip() for x in a.keyword.split('｜')]
         if len(values)!=(1 if a.action=='use' else 4) or not all(values):
-            raise SystemExit('請核對欄位')
+            raise SystemExit('請核對欄位，欄內不可含全形 ｜')
         if a.action=='use':
             key=values[0]
             if key not in local or not local[key][1] or local[key][0].split('｜')[4].startswith('引用:'):
@@ -68,8 +68,8 @@ def run(root,a,source):
         status='未安裝'
         if dest.is_file() and not dest.is_symlink() and not dest.parent.is_symlink():
             data=dest.read_bytes()
-            status='1.8 相容' if data==src.read_bytes() else '自訂或未知'
-            if status=='自訂或未知' and any(data==p.read_bytes() for p in (source.parent/'baseline'/src.parent.name).glob('*.txt')):
+            status='1.8 相容' if core.same_text(data,src.read_bytes()) else '自訂或未知'
+            if status=='自訂或未知' and any(core.same_text(data,p.read_bytes()) for p in (source.parent/'baseline'/src.parent.name).glob('*.txt')):
                 status='可更新'
         inventory.append((src.parent.name,status))
     sections={
@@ -92,7 +92,7 @@ def run(root,a,source):
     html="""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VMAX 工作回顧</title>
 <style>body{font:16px/1.85 system-ui;color:#183749;background:#f2f5f4;margin:auto;padding:4vw;max-width:1050px}
 header{background:#123d42;color:white;padding:28px;border-radius:18px}h1{margin:5px 0}a{display:inline-block;color:#12605b;padding:12px}section{overflow:auto;background:white;border-radius:16px;padding:18px;margin:16px 0}h2{font-size:20px;margin:0 0 12px}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px;border-bottom:1px solid #e2ecea;min-width:70px;overflow-wrap:anywhere}th{background:#edf7f5}input{font:inherit;padding:10px;width:90%;border:1px solid #a4bab7;border-radius:8px}</style>"""
-    html+=f'<header>VMAX　/　1.8　 ·　{date.today()}<h1>教學工作回顧</h1>{len(flows)} 個流程　 {len(logs)} 筆復盤　 {len(rank)} 筆有效記憶</header>'
+    html+=f'<header>VMAX　/　1.8.1　 ·　{date.today()}<h1>教學工作回顧</h1>{len(flows)} 個流程　 {len(logs)} 筆復盤　 {len(rank)} 筆有效記憶</header>'
     html+=''.join(f'<a href="#{k}">{v[0]}</a>' for k,v in sections.items())
     html+='<input type="search" aria-label="搜尋" placeholder="搜尋流程、偏好或技能">'
     for k,(label,cols,items) in sections.items():

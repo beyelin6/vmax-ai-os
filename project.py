@@ -1,4 +1,4 @@
-import json,re,tempfile
+import json,re
 from datetime import date
 from pathlib import Path
 from html import escape
@@ -83,9 +83,7 @@ def run(root,a):
         p['updated']=today.isoformat()
         if a.apply:
             folder.mkdir(parents=True,exist_ok=True)
-            with tempfile.NamedTemporaryFile(dir=folder,mode='w',encoding='utf8',delete=False) as tmp:
-                json.dump(p,tmp,ensure_ascii=False,indent=2)
-            Path(tmp.name).replace(path)
+            core.replace_bytes(path,json.dumps(p,ensure_ascii=False,indent=2).encode('utf8'))
             print('已保存',path)
         else:
             print('預覽，尚未保存')
@@ -103,6 +101,6 @@ def run(root,a):
         lines.append('相關經驗 '+k+' → '+text)
     if a.action=='graph':
         emit("""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 專案圖</title>
-<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　1.8<h2>"""+escape(lines[0][2:])+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(lines[2+len(cards):]))+'</footer></html>')
+<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　1.8.1<h2>"""+escape(lines[0][2:])+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(lines[2+len(cards):]))+'</footer></html>')
     else:
         emit('\n'.join(lines))

@@ -19,6 +19,7 @@ def snapshot(notes,a):
     if not a.output:
         raise SystemExit('請指定 --output 新檔或新目錄')
     dest=Path(a.output)
+    core.check_output(dest)
     if a.action=='backup':
         if not notes.is_dir() or notes in dest.resolve().parents:
             raise SystemExit('請確認記憶目錄並將備份存到目錄外')
@@ -71,7 +72,7 @@ def run(root,a,source):
             return
         if not body.strip():
             raise SystemExit('請提供交接摘要')
-        print('本次摘要',body)
+        print('本次摘要',core.preview(body,a))
         if a.apply:
             folder.mkdir(parents=True,exist_ok=True)
             with file.open('a',encoding='utf8') as out:

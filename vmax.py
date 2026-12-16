@@ -1,5 +1,5 @@
 import core
-"""VMAX 1.8 — offline project tools."""
+"""VMAX 1.8.1 — offline project tools."""
 import argparse
 import sys
 
@@ -12,12 +12,13 @@ import tempfile
 from collections import defaultdict
 
 source = Path(__file__).resolve().parent / 'skills'
-parser = argparse.ArgumentParser(description='VMAX 1.8 離線管理')
+parser = argparse.ArgumentParser(description='VMAX 1.8.1 離線管理')
 parser.add_argument('action', choices=['check','install','find','stats','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
 parser.add_argument('project', type=Path)
 parser.add_argument('keyword', nargs='?', default='')
 parser.add_argument('--skills-dir', type=Path, help='指定已有的技能目錄，例如 Muse')
 parser.add_argument('--apply',action='store_true')
+parser.add_argument('--confirm-contact',action='store_true',help='確認以明文保存電話或 Email')
 parser.add_argument('--output')
 parser.add_argument('--mode',choices=['quick','deep','auto'],default='auto')
 args = parser.parse_args()
@@ -39,10 +40,10 @@ def update():
             print('跳過連結',dest)
             continue
         if dest.exists():
-            if dest.read_bytes() == src.read_bytes():
+            if core.same_text(dest.read_bytes(),src.read_bytes()):
                 print('一致',dest)
                 continue
-            if not any(dest.read_bytes()==b.read_bytes() for b in (source.parent/'baseline'/src.parent.name).glob('*.txt')):
+            if not any(core.same_text(dest.read_bytes(),b.read_bytes()) for b in (source.parent/'baseline'/src.parent.name).glob('*.txt')):
                 print('保留自訂或未知版本',dest)
                 continue
             print('可升級至 1.8',dest)
@@ -51,9 +52,7 @@ def update():
                     backup = Path(tempfile.mkdtemp(prefix='vmax-backup-',dir=root))
                     print('備份',backup)
                 shutil.copyfile(dest,backup/(src.parent.name+'.txt'))
-                with tempfile.NamedTemporaryFile(dir=dest.parent,delete=False) as f:
-                    f.write(src.read_bytes())
-                Path(f.name).replace(dest)
+                core.replace_bytes(dest,src.read_bytes())
         else:
             print('可新增',dest)
             if args.action == 'install':
@@ -80,7 +79,7 @@ def notes():
             elif name=='methods' and line.strip() and not line.startswith('#'):
                 row = [v.strip() for v in line.split('｜')]
                 if len(row)!=8 or not all(row[:7]) or row[6] not in ('成功','失敗'):
-                    print('未計入，請核對格式',i)
+                    print('未計入，需八欄，請核對格式及全形 ｜',i)
                     continue
                 groups[row[1]].pop(row[2],None)
                 groups[row[1]][row[2]] = row[6:]

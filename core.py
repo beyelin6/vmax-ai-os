@@ -1,9 +1,54 @@
 import re
+import tempfile
 from datetime import date
 from pathlib import Path
 
+# Patterns are deliberately limited to common formats. Never echo a matched record.
+BLOCKED = re.compile(
+    r'(?<![a-z0-9])[a-z][12]\d{8}(?!\d)|'
+    r'(?<![a-z0-9])(?:sk-|gh[pousr]_|github_pat_|AIza|AKIA|xox[baprs]-)[a-z0-9_-]{12,}|'
+    r'(?:api[_ -]?key|access[_ -]?token|bearer|金鑰)\s*[:=：]?\s*["\x27]?[a-z0-9._/-]{8,}', re.I)
+CONTACT = re.compile(
+    r'[\w.+-]{1,128}@[\w.-]+\.[a-z]{2,}|(?<!\d)(?:0|\+?886[ -]?)9(?:[ -]?\d){8}(?!\d)', re.I)
+STUDENT = re.compile(r'學生姓名|姓名[：:]|座號|\d+年\d+班|班級[：:]')
+
+def safe_key(key):
+    return '[已遮罩]' if BLOCKED.search(key) or CONTACT.search(key) else key
+
+def preview(text, args):
+    if BLOCKED.search(text):
+        if args.apply:
+            raise SystemExit('疑似身分證字號或金鑰，已阻止寫入。請先移除或遮罩。')
+        return '[已遮罩，疑似身分證字號或金鑰，不可寫入]'
+    if CONTACT.search(text):
+        if args.apply and not args.confirm_contact:
+            raise SystemExit('疑似電話或 Email，請去識別化。確需明文保存請加 --confirm-contact。')
+        return '[已遮罩，含聯絡資訊，明文保存需 --confirm-contact]'
+    if STUDENT.search(text):
+        return '[已遮罩，可能含學生資料，請先去識別化]'
+    return text
+
+def same_text(a,b):
+    return a.replace(b'\r\n',b'\n') == b.replace(b'\r\n',b'\n')
+
+def replace_bytes(path,data):
+    tmp = tempfile.NamedTemporaryFile(dir=path.parent,delete=False)
+    try:
+        with tmp:
+            tmp.write(data)
+        Path(tmp.name).replace(path)
+    except BaseException:
+        Path(tmp.name).unlink(missing_ok=True)
+        raise
+
+def check_output(path):
+    for part in (path,*path.parents):
+        if part.is_symlink() or getattr(part,'is_junction',lambda: False)():
+            raise SystemExit('輸出路徑不可經過連結')
+
 def open_output(filename):
     path=Path(filename)
+    check_output(path)
     path.parent.mkdir(parents=True,exist_ok=True)
     return path.open('x',encoding='utf8')
 
@@ -56,9 +101,9 @@ def read(path):
         try:
             key,active=parse(line)
         except ValueError:
-            raise SystemExit(f'{path} 第 {i} 行格式錯誤')
+            raise SystemExit(f'{path} 第 {i} 行格式錯誤，需七欄，欄內不可含全形 ｜')
         if key in data and data[key][0]!=line:
-            raise SystemExit('代號衝突 '+key)
+            raise SystemExit('代號衝突 '+safe_key(key))
         data[key]=(line,active)
     return data
 
@@ -88,17 +133,17 @@ def ledger(root,args):
                 raise ValueError
             key,active=parse(args.keyword)
         except ValueError:
-            raise SystemExit('請檢查七欄格式')
+            raise SystemExit('請檢查七欄格式，欄內不可含全形 ｜ 或換行')
         rows={key:(args.keyword,active)}
     pending=[]
     for k,(line,active) in rows.items():
         if k in local and local[k][0]!=line:
-            raise SystemExit('代號衝突，整批取消 '+k)
+            raise SystemExit('代號衝突，整批取消 '+safe_key(k))
         if k in local or not active:
-            print('略過重複或過期',k)
+            print('略過重複或過期',safe_key(k))
             continue
         pending.append(line)
-        print('新增候選',line)
+        print('新增候選',preview(line,args))
     if pending and args.apply:
         file.parent.mkdir(exist_ok=True)
         prefix='\n' if file.exists() and not file.read_bytes().endswith(b'\n') else ''

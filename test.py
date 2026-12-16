@@ -206,3 +206,66 @@ with tempfile.TemporaryDirectory() as d:
     run('plan','P01｜製作簡報','--apply')
     assert '製作簡報' in run('resume','P01')
 print('1.8 OK')
+
+with tempfile.TemporaryDirectory() as d:
+    import core
+    from unittest.mock import patch
+    p=Path(d)
+    run('install')
+    assert run('route','不用找盲點，但請訪談我').strip()=='vmax-grill'
+    assert 'vmax-review' in run('route','請訪談我，改成不用訪談，只檢查簡報')
+    assert 'vmax-grill' in run('route','不要訪談但請找盲點')
+    ledger=p/'vmax-notes/ledger.md'
+    token='sk-'+'x'*24
+    identity='A'+'123456789'
+    contact='demo@example.invalid'
+    row='X｜專案｜地理｜-｜{}｜整理｜待驗'
+    for value in (token,identity,contact,'0912-345-678'):
+        output=run('add',row.format(value))
+        assert value not in output and '遮罩' in output
+        assert value not in run('add',row.format(value),'--apply',fail=True)
+    assert '全形' in run('add',row.format('兩｜欄'),'--apply',fail=True)
+    assert '學生資料' in run('add',row.format('三年二班 座號 10'))
+    batch=p/'incoming.txt'
+    batch.write_text('Y｜專案｜地理｜-｜圖例｜調整｜完成\n'+row.format(token),encoding='utf8')
+    for action in ('sync','receive'):
+        assert token not in run(action,batch)
+        assert '阻止' in run(action,batch,'--apply','--confirm-contact',fail=True)
+    assert '阻止' in run('retro','地理｜測試｜'+token+'｜成功:完成','--apply',fail=True)
+    assert not ledger.exists()
+    assert '阻止' in run('interview','G01｜'+identity,'--apply',fail=True)
+    assert not (p/'vmax-notes/interviews/G01.md').exists()
+    assert contact not in run('interview','G01｜'+contact,'--apply',fail=True)
+    assert contact not in run('add',row.format(contact),'--apply','--confirm-contact')
+    assert contact in ledger.read_text(encoding='utf8')
+    dest=p/'original'
+    dest.write_bytes(b'old')
+    before=set(p.iterdir())
+    with patch.object(Path,'replace',side_effect=OSError('test')):
+        try:
+            core.replace_bytes(dest,b'new')
+        except OSError:
+            pass
+        else:
+            raise AssertionError('expected replacement failure')
+    assert dest.read_bytes()==b'old' and set(p.iterdir())==before
+    link=p/'linked'
+    try:
+        link.symlink_to(p/'vmax-notes',target_is_directory=True)
+    except OSError as error:
+        if getattr(error,'winerror',None)!=1314:
+            raise
+        print('Symlink creation unavailable, testing simulated link')
+        with patch.object(Path,'is_symlink',lambda self:self==link):
+            try:
+                core.check_output(link/'nested/file')
+            except SystemExit:
+                pass
+            else:
+                raise AssertionError('link accepted')
+    else:
+        assert '連結' in run('export','X','--output',link/'nested/file',fail=True)
+        assert not (p/'vmax-notes/nested').exists()
+    assert core.same_text(b'first\r\nsecond',b'first\nsecond')
+    assert not core.same_text(b'custom\r\n',b'original\n')
+print('1.8.1 OK')

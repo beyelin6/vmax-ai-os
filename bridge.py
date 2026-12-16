@@ -14,13 +14,13 @@ def conflicts(entries):
     for scope,pair,source in entries:
         key,sep,value=pair.partition('=')
         if not sep or not key.strip() or not value.strip():
-            raise SystemExit('偏好格式錯誤 '+source)
+            raise SystemExit('偏好格式錯誤 '+core.safe_key(source))
         seen[scope.strip(),key.strip()][value.strip()].append(source)
     found=False
     for field,values in seen.items():
         if len(values)>1:
             found=True
-            print('衝突',*field,dict(values))
+            print('偏好衝突，請核對來源紀錄',*[core.safe_key(k) for group in values.values() for k in group])
     return found
 
 def rules(target):
@@ -57,16 +57,16 @@ def run(root,a):
         blocked=False
         for key in sorted(local.keys() | incoming.keys()):
             if key not in incoming:
-                print('僅本地',key)
+                print('僅本地',core.safe_key(key))
             elif key in local and local[key]!=incoming[key]:
-                print('代號衝突',key)
+                print('代號衝突',core.safe_key(key))
                 blocked=True
             elif not incoming[key][1]:
-                print('過期',key)
+                print('過期',core.safe_key(key))
             elif key in local:
-                print('相同',key)
+                print('相同',core.safe_key(key))
             else:
-                print('僅外部',incoming[key][0])
+                print('僅外部',core.preview(incoming[key][0],a))
                 pending.append(incoming[key][0])
         if conflicts([*extract(local),*extract(incoming),*rules(target)]) or blocked:
             raise SystemExit('取消寫入，請核對差異')
