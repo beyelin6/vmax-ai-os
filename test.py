@@ -411,3 +411,46 @@ with tempfile.TemporaryDirectory() as d:
     assert len(run('list').splitlines())==8 and '8/8' in run('score')
     assert not (Path(d)/'vmax-notes/.write.lock').exists()
 print('1.9.1 OK')
+
+with tempfile.TemporaryDirectory() as d:
+    p=Path(d)
+    for field in ('學生：測試甲','學號：S00001','學生代號 S01','學生 ID: S02','學 生 姓 名=甲'):
+        assert '阻止' in run('interview','G01｜'+field,'--apply','--confirm-contact',fail=True)
+    assert '學生討論' in run('interview','G01｜學生討論教學活動')
+    n=p/'vmax-notes'
+    assert not (n/'interviews').exists()
+    key=date.today().strftime('%Y%m%d')
+    for i in (1,2):
+        run('add',f'{key}-X{i}｜錯誤｜地理｜-｜{contact}｜調整｜待驗','--apply','--confirm-contact')
+    assert '--reveal' in run('export',key+'-X1','--output',p/'blocked.txt',fail=True)
+    assert not (p/'blocked.txt').exists()
+    run('plan','G01｜試印 '+contact,'--confirm-contact','--apply')
+    (n/'methods.md').write_text(''.join(f'{date.today()}｜{contact}｜T{i}｜地理｜試印｜{contact}｜成功｜修改{i}\n' for i in range(5)),encoding='utf8')
+    for command in [('panel',),('weekly',),('dashboard',),('graph','G01'),('resume','G01'),('draft',contact)]:
+        for reveal in (False,True):
+            dest=p/(command[0]+str(reveal)+'.txt')
+            run(*command,'--output',dest,*(['--reveal'] if reveal else []))
+            result=dest.read_text(encoding='utf8')
+            assert (contact in result)==reveal,command
+            assert reveal or '遮罩' in result,command
+    child=subprocess.Popen([sys.executable,'-c',"""
+import core,sys,time
+from types import SimpleNamespace
+from pathlib import Path
+with core.memory_access(Path(sys.argv[1]),SimpleNamespace(action='add',apply=True)):
+    print('ready',flush=True)
+    time.sleep(60)
+""",d],stdout=subprocess.PIPE)
+    try:
+        assert child.stdout.readline().strip()==b'ready'
+        assert '使用中' in run('unlock','--apply',fail=True)
+    finally:
+        child.kill()
+        child.wait(timeout=10)
+    marker=n/'.write.lock'
+    assert '殘留鎖檔' in run('unlock') and marker.exists()
+    assert '已移除' in run('unlock','--apply') and not marker.exists()
+    run('interview','G01｜復原測試','--apply')
+    marker.write_bytes(b'')
+    assert '未移除' in run('unlock','--apply',fail=True) and marker.exists()
+print('1.9.2 OK')

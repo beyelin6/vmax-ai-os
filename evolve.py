@@ -98,13 +98,13 @@ def run(root,a,source):
     html="""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VMAX 工作回顧</title>
 <style>body{font:16px/1.85 system-ui;color:#183749;background:#f2f5f4;margin:auto;padding:4vw;max-width:1050px}
 header{background:#123d42;color:white;padding:28px;border-radius:18px}h1{margin:5px 0}a{display:inline-block;color:#12605b;padding:12px}section{overflow:auto;background:white;border-radius:16px;padding:18px;margin:16px 0}h2{font-size:20px;margin:0 0 12px}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px;border-bottom:1px solid #e2ecea;min-width:70px;overflow-wrap:anywhere}th{background:#edf7f5}input{font:inherit;padding:10px;width:90%;border:1px solid #a4bab7;border-radius:8px}</style>"""
-    html+=f'<header>VMAX　/　1.9.1　 ·　{date.today()}<h1>教學工作回顧</h1>{len(flows)} 個流程　 {len(logs)} 筆復盤　 {len(rank)} 筆有效記憶</header>'
+    html+=f'<header>VMAX　/　1.9.2　 ·　{date.today()}<h1>教學工作回顧</h1>{len(flows)} 個流程　 {len(logs)} 筆復盤　 {len(rank)} 筆有效記憶</header>'
     html+=''.join(f'<a href="#{k}">{v[0]}</a>' for k,v in sections.items())
     html+='<input type="search" aria-label="搜尋" placeholder="搜尋流程、偏好或技能">'
     for k,(label,cols,items) in sections.items():
         html+=f'<section id="{k}"><h2>{label}</h2><table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols.split())+'</tr></thead><tbody>'
         for row in items:
-            html+='<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>'
+            html+='<tr>'+''.join('<td>'+escape(core.display(str(x),a))+'</td>' for x in row)+'</tr>'
         html+='</tbody></table>'+('' if items else '尚無紀錄')+'</section>'
     html+="""
 <script>document.querySelector('input').oninput=function(){for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())}</script></html>"""

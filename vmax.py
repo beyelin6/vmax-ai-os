@@ -1,5 +1,5 @@
 import core
-"""VMAX 1.9.1 — offline project tools."""
+"""VMAX 1.9.2 — offline project tools."""
 import argparse
 import sys
 
@@ -12,8 +12,8 @@ import tempfile
 import learning
 
 source = Path(__file__).resolve().parent / 'skills'
-parser = argparse.ArgumentParser(description='VMAX 1.9.1 離線管理')
-parser.add_argument('action', choices=['check','install','find','stats','learn','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
+parser = argparse.ArgumentParser(description='VMAX 1.9.2 離線管理')
+parser.add_argument('action', choices=['unlock','check','install','find','stats','learn','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
 parser.add_argument('project', type=Path)
 parser.add_argument('keyword', nargs='?', default='')
 parser.add_argument('--skills-dir', type=Path, help='指定已有的技能目錄，例如 Muse')
@@ -90,6 +90,7 @@ def notes():
     groups,_,_ = learning.read(root/'vmax-notes'/'methods.md')
     for method,tasks in groups.items():
         good,changes,stop,eligible = learning.metrics(list(tasks.values()))
+        method=core.display(method,args)
         if stop:
             print(method,'暫停推薦')
             continue
@@ -99,7 +100,9 @@ def notes():
         print('尚無有效方法紀錄')
 
 with core.memory_access(root,args):
-    if args.action in ('discover','doctor','interview','recall','backup','recover','route'):
+    if args.action=='unlock':
+        core.unlock(root,args)
+    elif args.action in ('discover','doctor','interview','recall','backup','recover','route'):
         import support
         support.run(root,args,source)
     elif args.action in ('plan','done','resume','graph','maintain'):

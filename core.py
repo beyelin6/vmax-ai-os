@@ -1,4 +1,6 @@
 import re
+import os
+import errno
 import tempfile
 import time
 from contextlib import contextmanager
@@ -12,7 +14,7 @@ BLOCKED = re.compile(
     r'(?:api[_ -]?key|access[_ -]?token|bearer|金鑰)\s*[:=：]?\s*["\x27]?[a-z0-9._/-]{8,}', re.I)
 CONTACT = re.compile(
     r'[\w.+-]{1,128}@[\w.-]+\.[a-z]{2,}|(?<!\d)(?:0|\+?886[ -]?)9(?:[ -]?\d){8}(?!\d)', re.I)
-STUDENT = re.compile(r'學生姓名|姓名\s*[：:]|座號|[一二三四五六七八九十0-9]+年[一二三四五六七八九十甲乙丙丁0-9]+班|班級\s*[：:]')
+STUDENT = re.compile(r'學\s*號|學\s*生\s*(?:姓\s*名|名\s*字|代\s*號|編\s*號|ID|[：:=])|姓\s*名\s*[：:=]|座號|[一二三四五六七八九十0-9]+年[一二三四五六七八九十甲乙丙丁0-9]+班|班級\s*[：:]',re.I)
 
 def safe_key(key):
     return '[已遮罩]' if BLOCKED.search(key) or CONTACT.search(key) else key
@@ -52,21 +54,67 @@ def memory_access(root,args):
         yield
         return
     notes.mkdir(exist_ok=True)
-    lock = notes/'.write.lock'
-    deadline = time.monotonic()+8
-    while True:
+    with write_guard(notes,8):
+        marker = notes/'.write.lock'
+        check_output(marker,root)
         try:
-            handle = lock.open('x')
-            break
+            with marker.open('x',encoding='ascii') as out:
+                out.write(f'VMAX-1.9.2 {os.getpid()}\n')
         except FileExistsError:
-            if time.monotonic()>=deadline:
-                raise SystemExit('記憶目錄忙碌，請確認其他程序已結束後檢查 .write.lock')
-            time.sleep(0.05)
-    try:
-        handle.close()
+            raise SystemExit('有殘留或舊版鎖檔，請先執行 unlock 檢查')
+        try:
+            yield
+        finally:
+            marker.unlink(missing_ok=True)
+
+@contextmanager
+def write_guard(notes,timeout):
+    # The OS releases this byte lock even after a forced termination.
+    path = notes/'.write.guard'
+    check_output(path,notes.parent)
+    deadline = time.monotonic()+timeout
+    with path.open('a+b') as handle:
+        if os.fstat(handle.fileno()).st_nlink!=1:
+            raise SystemExit('拒絕使用硬連結鎖檔')
+        handle.seek(0)
+        while True:
+            try:
+                if os.name=='nt':
+                    import msvcrt
+                    msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
+                else:
+                    import fcntl
+                    fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES,errno.EAGAIN,errno.EDEADLK):
+                    raise
+                if time.monotonic()>=deadline:
+                    raise SystemExit('記憶目錄使用中，請稍後再試')
+                time.sleep(0.05)
         yield
-    finally:
-        lock.unlink(missing_ok=True)
+
+def unlock(root,args):
+    notes = root/'vmax-notes'
+    marker = notes/'.write.lock'
+    check_output(marker,root)
+    if not marker.exists():
+        print('沒有殘留鎖檔')
+        return
+    if not (notes/'.write.guard').is_file():
+        raise SystemExit('無法驗證舊版鎖檔，請人工核對，未移除')
+    with write_guard(notes,0):
+        if not marker.exists():
+            print('沒有殘留鎖檔')
+            return
+        if (not marker.is_file() or marker.stat().st_nlink!=1 or marker.stat().st_size>64
+                or not re.fullmatch(rb'VMAX-1\.9\.2 [0-9]+\r?\n',marker.read_bytes())):
+            raise SystemExit('無法驗證舊版或未知鎖檔，未移除')
+        if args.apply:
+            marker.unlink()
+            print('已移除殘留鎖檔')
+        else:
+            print('確認殘留鎖檔，加 --apply 復原')
 
 def same_text(a,b):
     return a.replace(b'\r\n',b'\n') == b.replace(b'\r\n',b'\n')
@@ -158,6 +206,8 @@ def ledger(root,args):
         keys=list(dict.fromkeys(args.keyword.split(',')))
         if any(k not in local or not local[k][1] for k in keys):
             raise SystemExit('請指定存在且未過期的代號')
+        if any(display(local[k][0],args)!=local[k][0] for k in keys):
+            raise SystemExit('交接資料含敏感資訊，請先去識別化。確需原文時加 --reveal')
         with open_output(args.output,root) as out:
             for k in keys:
                 print(local[k][0],file=out)

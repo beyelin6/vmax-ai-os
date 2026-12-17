@@ -62,10 +62,11 @@ def run(root,a,src):
     details=[]
     for cause,num in errors.items():
         if num>=2:
-            details.append(f'- 重複 {num} 次｜{cause}。下次先用一份副本重測。')
+            details.append(f'- 重複 {num} 次｜{core.display(cause,a)}。下次先用一份副本重測。')
     rows=[]
     draft=None
-    for name,g in groups.items():
+    for original_name,g in groups.items():
+        name=core.display(original_name,a)
         data=list(g.values())
         good,changes,stop,eligible = learning.metrics(data)
         status='暫停推薦' if stop else '可擬草稿' if eligible else '繼續累積'
@@ -83,9 +84,10 @@ def run(root,a,src):
             wins=sum(r[6]=='成功' for r in recent)
             action='複驗最近失敗項目' if wins<len(recent) else '保留驗收證據'
             details.append(f'- {name} 本週成功 {wins}/{len(recent)}。建議{action}。')
-        if eligible and name==a.keyword:
-            r=good[-1]
-            slug=a.slug if a.slug is not None else hashlib.sha256(name.encode()).hexdigest()[:10]
+        if eligible and original_name==a.keyword:
+            r=[core.display(field,a) for field in good[-1]]
+            changes={core.display(field,a) for field in changes}
+            slug=a.slug if a.slug is not None else hashlib.sha256(original_name.encode()).hexdigest()[:10]
             if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug) or len(slug)>58:
                 raise SystemExit('短名限 1 至 58 個小寫英數字及字間連字號')
             draft=f"""---
@@ -120,7 +122,7 @@ description: 在指定情境複用已驗收方法「{name}」，使用前核對�
     body=''.join('<tr>'+''.join('<td>'+escape(str(x))+'</td>' for x in row)+'</tr>' for row in rows)
     html=f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 成效總覽</title>
 <style>body{{max-width:950px;margin:6vh auto;padding:20px;background:#f0f5f5;color:#123646;font:16px/1.8 sans-serif}}section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}}article,table{{background:white;border-radius:14px;padding:20px}}article:first-child{{background:#124a50;color:white}}b{{display:block;font-size:36px}}table{{width:100%;text-align:left}}td,th{{padding:10px;border-bottom:1px solid #def}}div{{overflow:auto}}small{{letter-spacing:2px}}</style>
-<small>VMAX　/　1.9.1　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
+<small>VMAX　/　1.9.2　　{today}</small><h1>教學工作總覽</h1><section>{cards}</section>
 <h2>方法成效</h2><div><table><tr><th>方法<th>成功／任務<th>成功率<th>改進<th>建議</tr>{body or '<tr><td colspan="5">尚無方法紀錄</td></tr>'}</table></div>
 <p>同方法、同任務只計最後一次結果。近七日新增 {len(weekly)} 筆經驗。</p></html>"""
     with core.open_output(a.output,root) as out:

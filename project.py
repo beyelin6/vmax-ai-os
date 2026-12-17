@@ -31,7 +31,7 @@ def run(root,a):
     def emit(text):
         if a.output:
             with core.open_output(a.output,root) as out:
-                out.write(text)
+                out.write(text if a.action=='graph' else '\n'.join(core.display(line,a) for line in text.split('\n')))
             print(a.output)
         else:
             print(core.display(text,a))
@@ -101,13 +101,13 @@ def run(root,a):
         owner=skill(s['skill'])
         proof=s['proof'] or '待辦'
         lines.append(f'- {title}｜{owner}｜{proof}')
-        cards.append('<article><b>'+escape(title)+'</b> → '+escape(owner)+'<p>'+escape(proof)+'</p></article>')
+        cards.append('<article><b>'+escape(core.display(title,a))+'</b> → '+escape(core.display(owner,a))+'<p>'+escape(core.display(proof,a))+'</p></article>')
     lines.append('下一步：'+next((s['task'] for s in p['steps'] if not s['proof']),'全部已回報完成'))
     for k in p['refs']:
         text=records[k][0].split('｜')[4] if k in records and records[k][1] else '已過期或缺少'
         lines.append('相關經驗 '+k+' → '+text)
     if a.action=='graph':
         emit("""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 專案圖</title>
-<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　1.9.1<h2>"""+escape(lines[0][2:])+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(lines[2+len(cards):]))+'</footer></html>')
+<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　1.9.2<h2>"""+escape(core.display(lines[0][2:],a))+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(core.display(line,a) for line in lines[2+len(cards):]))+'</footer></html>')
     else:
         emit('\n'.join(lines))
