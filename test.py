@@ -264,7 +264,7 @@ with tempfile.TemporaryDirectory() as d:
             else:
                 raise AssertionError('link accepted')
     else:
-        assert '連結' in run('export','X','--output',link/'nested/file',fail=True)
+        assert '連結' in run('export','X','--reveal','--output',link/'nested/file',fail=True)
         assert not (p/'vmax-notes/nested').exists()
     assert core.same_text(b'first\r\nsecond',b'first\nsecond')
     assert not core.same_text(b'custom\r\n',b'original\n')
