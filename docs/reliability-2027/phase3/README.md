@@ -2,11 +2,35 @@
 
 教師現在可以在同一次指令中指定「只檢查簡報，同時製作學習單」。後者保留製作，前者不進入簡報製作。平台不明或技能缺件時，自動化可以在執行前辨認問題。同步前先辨識使用者自訂內容，避免以同名來源直接覆蓋。
 
-**範圍**　主庫 f42a379 → [620a862](https://github.com/beyelin6/vmax-ai-os/commit/620a862454cdf8f6c1ce269b1e9bd550389fc811)，教學庫 745ffac → [f56ba37](https://github.com/beyelin6/vmax-teaching-skills/commit/f56ba37c431060a7dae51ae1815a0b06f4f4228d)。兩庫均為 dev/reliability-2027。原 [第一階段](../README.md)、[Benchmark 1.0 基準](../phase2/README.md)、[初版 Phase 3](initial-report.md) 及同層歷史數據保留。本輪證據均置於 engineering/。
+## 最終整合驗收
+
+本輪進行期間同一開發分支另收到 [主庫 d3dbfab](parallel-report.md) 與 [教學庫 2b95647](https://github.com/beyelin6/vmax-teaching-skills/commit/2b95647) 兩份平行提交。以正常 Git 合併保留雙方歷史、原始報告、差異與測試。以下結果取代各先前報告的驗收結論。沒有合併 main。
+
+最終程式組合為 [AI OS 2659772](https://github.com/beyelin6/vmax-ai-os/commit/2659772f30d1eb4421aaf1f7b914903134a285e2) 和 [Teaching Skills 99ca489](https://github.com/beyelin6/vmax-teaching-skills/commit/99ca489361fd1b101424f97f1a21787fcc97f7d1)。在這兩個提交之後只補交主庫報告與測試紀錄。下方 engineering/ 是整合前資料，integrated/ 是整合後資料，以 final 命名者是同組的最後複測。
+
+|範圍|最終結果|
+|---|---|
+|REL-001／002 離線路由與計畫|[核心通過](integrated/core.txt)、[Antigravity 7/7](integrated/ag.txt)、[新增 7/7](integrated/os-regression.txt)、[平行分支 8/8](integrated/parallel-final.txt)。兩個原預期失敗案例均為正式斷言。|
+|REL-003 本機原文與版本|[兩種 JSON 輸出共 8 筆](integrated/strict.jsonl) 實測四種退出狀態。另由上述測試驗證空正文、重複別名及移走後復原。|
+|REL-004 Windows 隔離同步|[6/6](integrated/sync-final.txt)，包含預覽、明示備份覆蓋、未管理與本機修改保護、名稱衝突、既有備份和完整來源清單。|
+|教學庫與封裝|[87/87](integrated/teaching.txt)，[結構通過](integrated/structure.txt)。初次提交後同步測試成為 scripts/ 下的追蹤檔，造成 [191 > 190，4 個錯誤](integrated/packaging-failure.txt)。移至 [tests/sync_isolated.py](https://github.com/beyelin6/vmax-teaching-skills/blob/99ca489/tests/sync_isolated.py) 單獨執行，沒有增加檔案上限或移除驗收。|
+|合成驗收與對照|[Benchmark 12/12](integrated/final-benchmark.jsonl) 與 [複測 12/12](integrated/final-repeat.jsonl) 逐案合計 8.703、8.875 秒，排除計時欄位後相同。另有 [19 筆獨立觀測](integrated/independent.jsonl)。測試時間無法代表教師工時。|
+|真實模型及正式環境|NOT_RUN。未安裝 Muse、未操作教師資料或正式 Drive，未做實際模型、付費平台及正式安裝測試。|
+
+### 合併後介面與風險
+
+- 保留平行分支的 health --strict，遇名稱不符、欄位缺漏或重複等問題回傳非零。route --json 沿用 OK、MISSING_REQUIRED、AMBIGUOUS_ENTRY 與 verification 欄位。route --strict 使用下列 READY、MISSING、AMBIGUOUS，兩者都保留 evidence 與相同退出碼。歧義一律 exit 3，舊介面依賴 2 的呼叫端應更新。plan 遇歧義拒絕寫入，沒有採用第一個候選。
+- verification.version_ok 在未釘選時可對主庫內建技能做換行正規化後的內容比對。外部入口缺乏可信對照時為 null。需要確定特定版本時應明設 --require-version。僅讀取本機正文不表示模型已使用。
+- [最終同步腳本](https://github.com/beyelin6/vmax-teaching-skills/blob/99ca489/scripts/sync_codex_skills.ps1) 保留 -DryRun 的 skipped_custom。實際同步遇未納管或已修改項目預設整批停止，與平行版直接跳過並成功不同。只有操作者明確使用 -Force 才會將自訂目錄移至技能根目錄外的唯一 .saved- 備份後替換，原有 .previous 不會被覆蓋。這條路徑只在暫存測試目錄驗證。日常同步不應預設使用 -Force。
+- [平行分支後續規格](REL-005_to_008_specs.md) 與 [整合驗收規格](phase4-spec.md) 同時保留。REL-005 至 REL-008 尚未全面實作。
+
+## 首輪變更與來源
+
+**整合前範圍**　主庫 f42a379 → [620a862](https://github.com/beyelin6/vmax-ai-os/commit/620a862454cdf8f6c1ce269b1e9bd550389fc811)，教學庫 745ffac → [f56ba37](https://github.com/beyelin6/vmax-teaching-skills/commit/f56ba37c431060a7dae51ae1815a0b06f4f4228d)。兩庫均為 dev/reliability-2027。原 [第一階段](../README.md)、[Benchmark 1.0 基準](../phase2/README.md)、[初版 Phase 3](initial-report.md) 及同層歷史數據保留。本輪證據均置於 engineering/。
 
 已核對 [獨立診斷 bc39a52](https://github.com/beyelin6/vmax-ai-os/tree/bc39a52/docs/reliability-2027/independent) 和 [Antigravity df2db45](https://github.com/beyelin6/vmax-ai-os/tree/df2db45/docs/reliability-2027/antigravity)，同步時未發現 diagnosis/gemini-2027。原始診斷分支未改。整合副本及失敗紀錄遮蔽本機使用者家目錄，Antigravity 測試移除兩個 expectedFailure，修正非 Windows 分支提前匯入 msvcrt 的問題，保留原斷言。
 
-## 驗收結果
+## 整合前的驗收結果
 
 Windows 11，CPython 3.12.4、PowerShell 7、Git、robocopy。先在未改核心的工作樹建立失敗測試，再修正與複測。子案例與上層方法分開計數。
 
@@ -64,7 +88,7 @@ Benchmark 逐案時間合計 12.609 秒與 9.126 秒，未含啟動。S 組使�
 
 **相容性限制**　舊清單缺摘要時只接受與新來源完全相同的目錄，否則需先人工確認差異。未納管同名目錄也會停止。沒有實測中途斷電、兩個同步程序同時寫入、整批交易回復、正式使用者目錄或 Windows PowerShell 5.1。兩庫可獨立使用；需要本次同步防護時須採用教學庫 f56ba37 或其後相容版本，單更新 OS 不會更新教學庫腳本。
 
-## 重跑與後續
+## 最終版本重跑與後續
 
 在相鄰工作樹 vmax-ai-os、lab27-skills，安裝教學庫 requirements-dev.txt 的環境下，設定 PYTHONUTF8=1、PYTHONDONTWRITEBYTECODE=1。從主庫執行下列命令。同步測試自行建立本機 Git 倉庫並明設 cache 與 destination，勿直接用預設個人路徑執行同步。
 
@@ -72,11 +96,12 @@ Benchmark 逐案時間合計 12.609 秒與 9.126 秒，未含啟動。S 組使�
 py -3.12 test.py
 py -3.12 docs/reliability-2027/antigravity/test_regression_2027.py -v
 py -3.12 benchmarks/reliability/test_phase3.py
+py -3.12 docs/reliability-2027/phase3/test_phase3_reliability.py -v
 py -3.12 benchmarks/reliability/benchmark.py
 $env:VMAX_PLATFORM='chatgpt'
 py -3.12 docs/reliability-2027/independent/probe.py ../lab27-skills
 Set-Location ../lab27-skills
-py -3.12 scripts/test_sync_isolated.py
+py -3.12 tests/sync_isolated.py
 py -3.12 -m unittest discover -s tests -p "test_*.py" -v
 py -3.12 scripts/validate_repository.py
 ```
