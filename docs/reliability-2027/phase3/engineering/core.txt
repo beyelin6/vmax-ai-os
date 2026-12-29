@@ -1,0 +1,14 @@
+OK
+1.3 OK
+1.4 OK
+1.5 OK
+1.6 OK
+1.7 OK
+1.8 OK
+Symlink creation unavailable, testing simulated link
+1.8.1 OK
+1.9 OK
+1.9 retro to dashboard OK
+1.9.1 OK
+1.9.2 OK
+exit=0
