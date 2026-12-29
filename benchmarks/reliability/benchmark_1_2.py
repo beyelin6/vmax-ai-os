@@ -208,6 +208,9 @@ class Lab(unittest.TestCase):
         self.write('history/second.json',cp)
         self.write('history/first.json',dict(cp,revision='r1',previous_revision=None))
         self.assertEqual(self.resume('COMPLETE','history')['revision'],'r2')
+        self.write('history/first.json',dict(cp,revision='r1',previous_revision='r1'))
+        self.resume('BLOCKED','history')
+        self.write('history/first.json',dict(cp,revision='r1',previous_revision=None))
         self.write('history/third.json',dict(cp,revision='r3',previous_revision='r2',status='PENDING_SYNC'))
         self.resume('BLOCKED','history')
 
@@ -231,6 +234,9 @@ class Lab(unittest.TestCase):
         new.update(state=dict(current_stage='SOURCE 0',next_allowed_stage=['STEP 1']),artifacts=[],approval_scope=[])
         self.write('cp.json',new)
         self.resume('NEW')
+        new['state']['next_allowed_stage']=['RENDER']
+        self.write('cp.json',new)
+        self.resume('BLOCKED')
         new['state']['current_stage']='REMAKE'
         self.write('cp.json',new)
         self.resume('WAITING_TEACHER')

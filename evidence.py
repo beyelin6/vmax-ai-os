@@ -191,7 +191,10 @@ def latest(root,ref,lesson):
     require(len(heads)==1,'CHECKPOINT_CONFLICT')
     head=records[heads.pop()]
     node=head
-    while node and node['revision'] in records:
+    visited=set()
+    while node:
+        visited.add(node['revision'])
+        require(node['previous_revision'] not in visited,'CHECKPOINT_CONFLICT')
         records.pop(node['revision'])
         node=records.get(node['previous_revision'])
     require(not records,'CHECKPOINT_CONFLICT')
@@ -227,6 +230,7 @@ def resume(root,ref,lesson=None):
     require(run is None or isinstance(run,dict),'INVALID_BATCH')
     require(not (cp.get('page_ids') and not run),'BATCH_AUTHORIZATION_REQUIRED')
     if current=='SOURCE 0' and not cp['artifacts'] and not cp['approval_scope'] and not run:
+        require(state['next_allowed_stage']==['STEP 1'],'INVALID_INITIAL_STAGE')
         return dict(base,status='NEW',next=state['next_allowed_stage'])
     if not cp['approval_scope'] or not state['next_allowed_stage']:
         return dict(base,status='WAITING_TEACHER',requires_confirmation=True)
