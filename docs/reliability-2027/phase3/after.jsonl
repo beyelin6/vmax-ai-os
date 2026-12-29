@@ -1,0 +1,19 @@
+{"label": "inventory", "count": 41}
+{"label": "route", "query": "只檢查簡報", "exit": 0, "output": "快速 ｜ vmax-review"}
+{"label": "route", "query": "只審查簡報", "exit": 0, "output": "快速 ｜ vmax-review"}
+{"label": "route", "query": "檢查國語簡報，不要製作", "exit": 0, "output": "快速 ｜ vmax-review"}
+{"label": "route", "query": "請美化親師手冊", "exit": 0, "output": "快速 ｜ vmax-education-document-design"}
+{"label": "route", "query": "請用 vmax-education-document-design 美化親師手冊", "exit": 0, "output": "快速 ｜ vmax-education-document-design"}
+{"label": "route", "query": "接續上次國語簡報", "exit": 0, "output": "深度 ｜ vmax-project → vmax-teaching-skills-chatgpt-work → vmax-review"}
+{"label": "plan", "query": "T0｜只檢查國語簡報", "exit": 0, "output": "預覽，尚未保存\n# T0　只檢查國語簡報\n更新日 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜待辦\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜待辦\n下一步：確認目標、年級與來源"}
+{"label": "plan", "query": "T3｜檢查國語簡報，請製作修正版", "exit": 0, "output": "預覽，尚未保存\n# T3　檢查國語簡報，請製作修正版\n更新日 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜待辦\n- 2. 製作國語教材｜vmax-teaching-skills-chatgpt-work（檔案可見）｜待辦\n- 3. 檢查內容及交付檔案｜vmax-review（檔案可見）｜待辦\n- 4. 整理交接與改善建議｜vmax-evolve（檔案可見）｜待辦\n下一步：確認目標、年級與來源"}
+{"label": "plan", "query": "T1｜檢查國語簡報，不要製作", "exit": 0, "output": "預覽，尚未保存\n# T1　檢查國語簡報，不要製作\n更新日 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜待辦\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜待辦\n下一步：確認目標、年級與來源"}
+{"label": "plan", "query": "T2｜只檢查簡報", "exit": 0, "output": "已保存 <tmp>\\vmax-notes\\projects\\T2.json\n# T2　只檢查簡報\n更新日 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜待辦\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜待辦\n下一步：確認目標、年級與來源"}
+{"label": "done", "query": "T2｜1｜不存在.pdf", "exit": 0, "output": "已保存 <tmp>\\vmax-notes\\projects\\T2.json\n# T2　只檢查簡報\n更新日 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜不存在.pdf\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜待辦\n下一步：只檢查指定內容"}
+{"label": "done", "query": "T2｜2｜不存在.pdf", "exit": 0, "output": "已保存 <tmp>\\vmax-notes\\projects\\T2.json\n# T2　只檢查簡報\n更新日 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜不存在.pdf\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜不存在.pdf\n下一步：全部已回報完成"}
+{"label": "resume", "query": "T2", "exit": 0, "output": "# T2　只檢查簡報\n更新日 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜不存在.pdf\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜不存在.pdf\n下一步：全部已回報完成"}
+{"label": "route", "query": "接續上次國語簡報", "exit": 1, "output": "深度 ｜ vmax-project → vmax-teaching-skills-chatgpt-work → vmax-review\n未偵測到 vmax-teaching-skills-chatgpt-work 請核對目錄或提供技能原文"}
+{"label": "handoff", "no_readback": false, "with_readback_stale_asset": true, "asset_exists": false}
+{"label": "review_ref_only", "review_exists": false, "errors": []}
+{"label": "empty_review", "review_exists": false, "errors": ["RESULT_EVIDENCE_MISSING: review_ref"]}
+{"label": "asset_changed", "errors": ["ASSET_MISSING_OR_CHANGED"]}
