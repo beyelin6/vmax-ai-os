@@ -1,0 +1,47 @@
+[
+  {
+    "file": "vmax-chinese-teaching-antigravity-0.5.16.zip",
+    "sha256": "b779c6adaf0b32b7d8373454c134c3a29e6b368f399eaa877b33e5ffd58d2caf",
+    "source": "8a854c298a93e61f046c35c757606eda2c37c52a",
+    "version": "0.5.16",
+    "exit": 0,
+    "stdout": "Bundle integrity passed: antigravity 0.5.16\r\n",
+    "stderr": ""
+  },
+  {
+    "file": "vmax-chinese-teaching-chatgpt-0.5.16.zip",
+    "sha256": "ae31a5a6d568a65e508ea74c4fa708cb6a461df58c6408d32195c15ecfeb15ae",
+    "source": "8a854c298a93e61f046c35c757606eda2c37c52a",
+    "version": "0.5.16",
+    "exit": 0,
+    "stdout": "Bundle integrity passed: chatgpt 0.5.16\r\n",
+    "stderr": ""
+  },
+  {
+    "file": "vmax-chinese-teaching-claude-0.5.16.zip",
+    "sha256": "c330f4793d1d7eb5fe702f0f6d07004510ce554d8f93f533734e3aa4f01a3636",
+    "source": "8a854c298a93e61f046c35c757606eda2c37c52a",
+    "version": "0.5.16",
+    "exit": 0,
+    "stdout": "Bundle integrity passed: claude 0.5.16\r\n",
+    "stderr": ""
+  },
+  {
+    "file": "vmax-chinese-teaching-codex-0.5.16.zip",
+    "sha256": "804b24b474b61dc31f612df3ebf0ece3b24885067d2f15e6b8a191ea9949a42b",
+    "source": "8a854c298a93e61f046c35c757606eda2c37c52a",
+    "version": "0.5.16",
+    "exit": 0,
+    "stdout": "Bundle integrity passed: codex 0.5.16\r\n",
+    "stderr": ""
+  },
+  {
+    "file": "vmax-chinese-teaching-gemini-0.5.16.zip",
+    "sha256": "490b17bb59e7ec59ea0356b3792101535a6a801af362c7ee787855720e873429",
+    "source": "8a854c298a93e61f046c35c757606eda2c37c52a",
+    "version": "0.5.16",
+    "exit": 0,
+    "stdout": "Bundle integrity passed: gemini 0.5.16\r\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "python": "3.15.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "os_head": "ca5909ebf5a9dd49fbe3807907863527d1cd0f6d",
+  "teaching_head": "8a854c298a93e61f046c35c757606eda2c37c52a",
+  "exit_codes": {
+    "ai_os_core": 0,
+    "antigravity_reg": 0,
+    "phase3_tdd": 0,
+    "phase3_bench": 0,
+    "phase3_1_tdd": 0,
+    "phase3_1_bench": 0,
+    "benchmark_1_0": 0,
+    "benchmark_1_1_codex": 0,
+    "benchmark_1_1_ag": 0,
+    "benchmark_1_2": 0,
+    "teaching_validate": 0,
+    "teaching_unittest": 0,
+    "teaching_sync": 0,
+    "phase4_verify_remote": 0
+  }
+}

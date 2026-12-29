@@ -1,0 +1,12 @@
+test_custom_requires_explicit_digest (__main__.Acceptance.test_custom_requires_explicit_digest) ... ok
+test_denials_do_not_create_plans (__main__.Acceptance.test_denials_do_not_create_plans) ... ok
+test_mixed (__main__.Acceptance.test_mixed) ... ok
+test_old_bundled_version (__main__.Acceptance.test_old_bundled_version) ... ok
+test_original_read_not_execution (__main__.Acceptance.test_original_read_not_execution) ... ok
+test_review_only (__main__.Acceptance.test_review_only) ... ok
+test_unknown_external_version (__main__.Acceptance.test_unknown_external_version) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 11.726s
+
+OK

@@ -1,0 +1,14 @@
+test_dry_run_and_explicit_backup (tests.sync_isolated.SyncTests.test_dry_run_and_explicit_backup) ... ok
+test_duplicate_source_declaration (tests.sync_isolated.SyncTests.test_duplicate_source_declaration) ... ok
+test_existing_backup (tests.sync_isolated.SyncTests.test_existing_backup) ... ok
+test_full_inventory_and_unrelated_skill (tests.sync_isolated.SyncTests.test_full_inventory_and_unrelated_skill) ... ok
+test_legacy_custom_reference_is_not_replaced (tests.sync_isolated.SyncTests.test_legacy_custom_reference_is_not_replaced) ... ok
+test_legacy_unknown_commit (tests.sync_isolated.SyncTests.test_legacy_unknown_commit) ... ok
+test_legacy_upgrade_from_verified_commit (tests.sync_isolated.SyncTests.test_legacy_upgrade_from_verified_commit) ... ok
+test_unmanaged_same_name (tests.sync_isolated.SyncTests.test_unmanaged_same_name) ... ok
+test_update_then_preserve_local_edit (tests.sync_isolated.SyncTests.test_update_then_preserve_local_edit) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 25.304s
+
+OK

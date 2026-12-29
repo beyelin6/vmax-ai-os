@@ -1,0 +1,13 @@
+test_rel001_audit_and_create_revised_chinese_slides (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel001_audit_and_create_revised_chinese_slides) ... ok
+test_rel001_audit_only_chinese_slides (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel001_audit_only_chinese_slides) ... ok
+test_rel001_mixed_audit_only_and_produce_worksheet (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel001_mixed_audit_only_and_produce_worksheet) ... ok
+test_rel001_negate_slides_and_produce_worksheet (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel001_negate_slides_and_produce_worksheet) ... ok
+test_rel001_negated_create_chinese_slides (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel001_negated_create_chinese_slides) ... ok
+test_rel002_platform_entries_and_ambiguity (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel002_platform_entries_and_ambiguity) ... ok
+test_rel003_structured_json_and_missing_exit_code (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel003_structured_json_and_missing_exit_code) ... ok
+test_rel004_name_collision_strict_health_and_custom_preserve (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel004_name_collision_strict_health_and_custom_preserve) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.100s
+
+OK
