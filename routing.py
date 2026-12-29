@@ -1,14 +1,33 @@
 """Offline suggestions. No skill execution."""
 import re
 
+# External production helpers can fall back to the assistant. Course entry
+# points and the bundled workflow skills must be discoverable before use.
+OPTIONAL = {'助手', 'vmax-social-teaching', 'parents-day-architect', 'high-school-review-notes',
+            'vmax-design', 'vmax-social-slides', 'bee-slide-layout', 'compress-teaching-pdf'}
+NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿)\s*(?:再|重新)?(?:製作|重製|產出|建立)')
+CREATE = re.compile('製作|重製|產出|建立|設計')
+
+def allowed_work(goal):
+    if not NO_CREATE.search(goal):
+        return goal
+    # A prohibition must not erase a separately requested deliverable.
+    clauses = re.split(r'[，。！？,!?；;\n]|但是|但|改為|改成',goal)
+    return '，'.join(c for c in clauses if CREATE.search(c) and not NO_CREATE.search(c))
+
 def audit_only(goal):
+    if NO_CREATE.search(goal):
+        return not allowed_work(goal)
     return bool(re.search('只(?:要|需)?(?:檢查|審查|校對|驗收|審核)|不重製',goal))
 
 def production(goal):
     if audit_only(goal):
         return []
+    goal=allowed_work(goal)
     def has(pattern):
         return re.search(pattern,goal,re.I)
+    if has('親師手冊|班級手冊') and has('美化|美編|重排|排版'):
+        return [('整理手冊版面','vmax-education-document-design')]
     social=has('社會|歷史|地理|公民')
     actions=[]
     if has('國語'):
@@ -42,7 +61,7 @@ def select(query,mode,skills):
         return '訪談',['vmax-grill']
     only=audit_only(query)
     audit=has('檢查|審查|校對|驗收|審核|品管')
-    actions=[] if only or (audit and not has('製作|產出|設計|建立')) else production(query)
+    actions=[] if only or (audit and not CREATE.search(allowed_work(query))) else production(query)
     if mode=='auto':
         mode='deep' if has('深度|專案|接續') or (len(actions)>1 and not has('快速')) else 'quick'
     names=[]
@@ -72,6 +91,11 @@ def show(a,skills):
         print(names[0])
         return
     print(mode,'｜',' → '.join(names))
+    missing=False
     for n in names:
         if n not in skills and n!='助手':
             print('未偵測到',n,'請核對目錄或提供技能原文')
+            if n not in OPTIONAL:
+                missing=True
+    if missing:
+        raise SystemExit(1)

@@ -196,6 +196,15 @@ with tempfile.TemporaryDirectory() as d:
     output=run('route','製作高中地理講義與簡報，不要訪談','--mode','deep')
     assert 'vmax-project → vmax-social-teaching → high-school-review-notes → vmax-social-slides → vmax-review' in output
     assert '未偵測到' in output and 'grill' not in output
+    for q in ('只檢查國語簡報','檢查國語簡報，不要製作','請勿製作，請校對國語簡報'):
+        assert run('route',q).strip()=='快速 ｜ vmax-review'
+        plan=run('plan','NEG｜'+q)
+        assert '只檢查指定內容' in plan and '製作國語教材' not in plan
+    assert '製作國語教材' in run('plan','YES｜檢查國語簡報，請製作修正版')
+    mixed=run('plan','MIX｜不要製作簡報，請製作學習單')
+    assert '製作講義與答案' in mixed and '製作簡報' not in mixed.split('更新日')[-1]
+    assert '未偵測到 vmax-teaching-skills-chatgpt-work' in run('route','接續上次國語簡報',fail=True)
+    assert '未偵測到 vmax-education-document-design' in run('route','請美化親師手冊',fail=True)
     assert 'vmax-design' in run('route','品牌設計')
     assert 'vmax-social-slides' not in run('plan','A01｜只檢查地理簡報')
     assert 'vmax-grill'==run('route','請訪談我，設計一份簡報').strip()
