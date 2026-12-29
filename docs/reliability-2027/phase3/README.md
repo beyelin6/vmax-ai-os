@@ -1,89 +1,109 @@
-# V-MAX Reliability Lab 2027｜Phase 3 核心可靠度修正與驗收報告
+# Phase 3｜核心可靠度修正與驗收
 
-- **開發分支**：`dev/reliability-2027`（`beyelin6/vmax-ai-os` 與 `beyelin6/vmax-teaching-skills`）
-- **測試環境**：Windows（Python 3.15.2，獨立暫存目錄執行；未修改 `main`、未操作真實教師資料、正式 Drive 或 `~/.codex`）。
-- **測試分類聲明**：本階段所有驗證均屬**離線程式測試與合成流程測試**；真實付費模型、Google Drive 遠端讀寫與線上平台端到端行為**尚未實測**，不宣稱完成。
+教師現在可以在同一次指令中指定「只檢查簡報，同時製作學習單」。後者保留製作，前者不進入簡報製作。平台不明或技能缺件時，自動化可以在執行前辨認問題。同步前先辨識使用者自訂內容，避免以同名來源直接覆蓋。
 
----
+## 最終整合驗收
 
-## 一、修正前後測試結果總覽
+本輪進行期間同一開發分支另收到 [主庫 d3dbfab](parallel-report.md) 與 [教學庫 2b95647](https://github.com/beyelin6/vmax-teaching-skills/commit/2b95647) 兩份平行提交。以正常 Git 合併保留雙方歷史、原始報告、差異與測試。以下結果取代各先前報告的驗收結論。沒有合併 main。
 
-| 測試項目 | 修正前（`f42a379` 基準） | 修正後（Phase 3） | 原始紀錄 |
-|---|---|---|---|
-| Phase 3 TDD 回歸（`test_phase3_reliability.py`） | 8 項中 6 失敗/錯誤（`FAIL=9, ERROR=1` subtests） | **8/8 全部通過（4.650s，無 `expectedFailure`）** | [before_tdd.txt](before_tdd.txt) → [after_tdd.txt](after_tdd.txt) |
-| 主庫核心測試（`python test.py`） | 13 階段 `OK`（註：第 206 行舊斷言硬編碼 `chatgpt-work`） | **13 階段 `OK`～`1.9.2 OK`（exit `0`）** | [os.txt](os.txt) → [os_after.txt](os_after.txt) |
-| 教學庫結構檢查（`validate_repository.py`） | `Repository validation passed` | **`Repository validation passed`（exit `0`）** | [structure.txt](structure.txt) → [teaching_structure_after.txt](teaching_structure_after.txt) |
-| 教學庫單元測試（87 項） | `Ran 87 tests -> OK` | **`Ran 87 tests in 100.851s -> OK`（exit `0`）** | [teaching.txt](teaching.txt) → [teaching_after.txt](teaching_after.txt) |
-| Codex 同步客製化保留（`sync_codex_skills.ps1 -DryRun`） | 未檢查本地客製修改即覆寫 | **跳過客製/未納管技能並輸出警告（`skipped_custom`，exit `0`）** | [sync_ps1_after.txt](sync_ps1_after.txt) |
-| Benchmark 1.0（`benchmarks/reliability/benchmark.py`） | 12/12 通過（[results.jsonl](results.jsonl)） | 11/12 通過；`test_S3_entry` 因基準腳本仍硬編碼斷言 `vmax-teaching-skills-chatgpt-work` 而差異（詳見第 5 節） | [benchmark_after.jsonl](benchmark_after.jsonl) |
+最終程式組合為 [AI OS 2659772](https://github.com/beyelin6/vmax-ai-os/commit/2659772f30d1eb4421aaf1f7b914903134a285e2) 和 [Teaching Skills 99ca489](https://github.com/beyelin6/vmax-teaching-skills/commit/99ca489361fd1b101424f97f1a21787fcc97f7d1)。在這兩個提交之後只補交主庫報告與測試紀錄。下方 engineering/ 是整合前資料，integrated/ 是整合後資料，以 final 命名者是同組的最後複測。
 
----
+|範圍|最終結果|
+|---|---|
+|REL-001／002 離線路由與計畫|[核心通過](integrated/core.txt)、[Antigravity 7/7](integrated/ag.txt)、[新增 7/7](integrated/os-regression.txt)、[平行分支 8/8](integrated/parallel-final.txt)。兩個原預期失敗案例均為正式斷言。|
+|REL-003 本機原文與版本|[兩種 JSON 輸出共 8 筆](integrated/strict.jsonl) 實測四種退出狀態。另由上述測試驗證空正文、重複別名及移走後復原。|
+|REL-004 Windows 隔離同步|[6/6](integrated/sync-final.txt)，包含預覽、明示備份覆蓋、未管理與本機修改保護、名稱衝突、既有備份和完整來源清單。|
+|教學庫與封裝|[87/87](integrated/teaching.txt)，[結構通過](integrated/structure.txt)。初次提交後同步測試成為 scripts/ 下的追蹤檔，造成 [191 > 190，4 個錯誤](integrated/packaging-failure.txt)。移至 [tests/sync_isolated.py](https://github.com/beyelin6/vmax-teaching-skills/blob/99ca489/tests/sync_isolated.py) 單獨執行，沒有增加檔案上限或移除驗收。|
+|合成驗收與對照|[Benchmark 12/12](integrated/final-benchmark.jsonl) 與 [複測 12/12](integrated/final-repeat.jsonl) 逐案合計 8.703、8.875 秒，排除計時欄位後相同。另有 [19 筆獨立觀測](integrated/independent.jsonl)。測試時間無法代表教師工時。|
+|真實模型及正式環境|NOT_RUN。未安裝 Muse、未操作教師資料或正式 Drive，未做實際模型、付費平台及正式安裝測試。|
 
-## 二、程式變更與影響範圍
+### 合併後介面與風險
 
-### 主倉庫（`beyelin6/vmax-ai-os`，`dev/reliability-2027`）
-1. [`routing.py`](../../../routing.py)：
-   - **REL-001**：擴充 `AUDIT_ONLY_CLAUSE` 與 `allowed_work(goal)`，按子句分離「只檢查／不要製作」與獨立的「同時製作…」要求；`audit_only(goal)` 僅於無有效授權製作子句時回傳 `True`。
-   - **REL-002**：移除 `vmax-teaching-skills-chatgpt-work` 硬編碼，新增 `PLATFORM_ENTRIES` 與 `resolve_chinese_entry(skills, platform)`；支援單一入口自動解析、canonical `vmax-teaching-skills` 回退、`--platform` / `VMAX_PLATFORM` 指定，以及多入口共存時回報明確歧義（exit `2`）。
-   - **REL-003**：`show(a, skills, target, source)` 新增 `--json` 結構化輸出（`status`、`skills`、`missing`、`missing_optional`、`ambiguous`、`verification`），區分 `exists`、`version_ok`、`loaded` 與 `executed`（靜態檢查固定為 `False`）。
-2. [`vmax.py`](../../../vmax.py)、[`support.py`](../../../support.py)、[`project.py`](../../../project.py)、[`core.py`](../../../core.py)：
-   - 新增 `--platform`、`--json`、`--strict` CLI 選項。
-   - `project.py` `plan` 改為傳入已安裝 `skills` 與 `platform` 至 `routing.production()`，與 `route` 共用意圖與平台解析邏輯。
-   - `core.py:health(target, source, strict=False)` 於 `--strict` 模式下發現 `缺件`、`缺欄`、`名稱不符`、`重複` 時回傳 exit `1`。
-3. [`test.py`](../../../test.py)：
-   - 第 206 行同步 REL-002 預期輸出為 `未偵測到 vmax-teaching-skills`。
+- 保留平行分支的 health --strict，遇名稱不符、欄位缺漏或重複等問題回傳非零。route --json 沿用 OK、MISSING_REQUIRED、AMBIGUOUS_ENTRY 與 verification 欄位。route --strict 使用下列 READY、MISSING、AMBIGUOUS，兩者都保留 evidence 與相同退出碼。歧義一律 exit 3，舊介面依賴 2 的呼叫端應更新。plan 遇歧義拒絕寫入，沒有採用第一個候選。
+- verification.version_ok 在未釘選時可對主庫內建技能做換行正規化後的內容比對。外部入口缺乏可信對照時為 null。需要確定特定版本時應明設 --require-version。僅讀取本機正文不表示模型已使用。
+- [最終同步腳本](https://github.com/beyelin6/vmax-teaching-skills/blob/99ca489/scripts/sync_codex_skills.ps1) 保留 -DryRun 的 skipped_custom。實際同步遇未納管或已修改項目預設整批停止，與平行版直接跳過並成功不同。只有操作者明確使用 -Force 才會將自訂目錄移至技能根目錄外的唯一 .saved- 備份後替換，原有 .previous 不會被覆蓋。這條路徑只在暫存測試目錄驗證。日常同步不應預設使用 -Force。
+- [平行分支後續規格](REL-005_to_008_specs.md) 與 [整合驗收規格](phase4-spec.md) 同時保留。REL-005 至 REL-008 尚未全面實作。
 
-### 關聯倉庫（`beyelin6/vmax-teaching-skills`，`dev/reliability-2027`）
-1. `scripts/sync_codex_skills.ps1`：
-   - **REL-004**：新增 `-Force` 開關（預設關閉），同步前比對 `.vmax-managed-skills.json` 的 `skill_sha256`；若目標技能為使用者自訂或未納管目錄，跳過覆寫並警告，保留原 `$dst.previous` 備份流程。
+## 首輪變更與來源
 
----
+**整合前範圍**　主庫 f42a379 → [620a862](https://github.com/beyelin6/vmax-ai-os/commit/620a862454cdf8f6c1ce269b1e9bd550389fc811)，教學庫 745ffac → [f56ba37](https://github.com/beyelin6/vmax-teaching-skills/commit/f56ba37c431060a7dae51ae1815a0b06f4f4228d)。兩庫均為 dev/reliability-2027。原 [第一階段](../README.md)、[Benchmark 1.0 基準](../phase2/README.md)、[初版 Phase 3](initial-report.md) 及同層歷史數據保留。本輪證據均置於 engineering/。
 
-## 三、REL-001 至 REL-004 逐項驗收結果
+已核對 [獨立診斷 bc39a52](https://github.com/beyelin6/vmax-ai-os/tree/bc39a52/docs/reliability-2027/independent) 和 [Antigravity df2db45](https://github.com/beyelin6/vmax-ai-os/tree/df2db45/docs/reliability-2027/antigravity)，同步時未發現 diagnosis/gemini-2027。原始診斷分支未改。整合副本及失敗紀錄遮蔽本機使用者家目錄，Antigravity 測試移除兩個 expectedFailure，修正非 Windows 分支提前匯入 msvcrt 的問題，保留原斷言。
 
-| 編號 | 驗收項目 | 實測案例與結果 | 狀態 |
-|---|---|---|---|
-| **REL-001** | 意圖與授權判定 | 「只檢查國語簡報」「檢查國語簡報，不要製作」→ 僅 `vmax-review`；「檢查國語簡報，請製作修正版」→ 含國語入口與 `vmax-review`；「只檢查簡報，同時製作學習單」→ `route` 與 `plan` 皆保留 `製作講義與答案`；「不要製作簡報，請製作學習單」→ 僅製作學習單。 | **通過** |
-| **REL-002** | 跨平台技能路由 | 逐一實測 `antigravity`、`codex`、`gemini`、`claude`、`chatgpt-work`、`vmax-teaching-skills` 皆正確路由（exit `0`）；雙平台入口共存未指定 `--platform` 時回報「歧義」並 exit `2`；加上 `--platform antigravity` 正常解析（exit `0`）。 | **通過** |
-| **REL-003** | 必要技能載入驗證 | 缺失國語必要入口執行 `route --json` 回傳 `status="MISSING_REQUIRED"`、`missing=["vmax-teaching-skills"]`、exit `1`；`verification` 欄位明確區分 `exists`、`version_ok`、`loaded`、`executed=false`。互動文字輸出相容性維持不變。 | **通過** |
-| **REL-004** | 技能名稱與安裝衝突 | 模擬 `chatgpt-work` 依資料夾名覆寫導致 `name != folder.name` 時，`health --strict` 偵測 `名稱不符` 並 exit `1`；`vmax.py install` 保留自訂 `SKILL.md`；`sync_codex_skills.ps1` 跳過未納管或已客製目錄。 | **通過** |
+## 整合前的驗收結果
 
----
+Windows 11，CPython 3.12.4、PowerShell 7、Git、robocopy。先在未改核心的工作樹建立失敗測試，再修正與複測。子案例與上層方法分開計數。
 
-## 四、未解決問題與相容性風險
+|類別|改善前|改善後與原始紀錄|
+|---|---|---|
+|離線 CLI 核心|[既有腳本通過](os.txt)|[1.9.2 OK，exit 0](engineering/core.txt)，連結建立受限，沿用模擬分支|
+|離線 Antigravity|[解除預期失敗後 5/7](engineering/red-ag.txt)|[7/7](engineering/ag.txt)，含鎖、並行 done、個資、交接、路由|
+|離線新增 CLI|[首批 5 個方法有失敗](engineering/red-os.txt)，[補測 2 個方法也有失敗](engineering/red-extra.txt)|[7/7](engineering/os-regression.txt)，含子案例|
+|隔離 Windows 同步|[4/4 重現失敗](engineering/red-sync.txt)|[5/5 通過](engineering/sync.txt)，新增完整來源清單對照|
+|教學契約與既有自動測試|[87/87](teaching.txt)|[87/87，102.178 秒](engineering/teaching.txt)，[結構驗證通過](engineering/structure.txt)|
+|Benchmark 1.0|[最初 10/12](control.jsonl)，[本輪進場 12/12](results.jsonl)|[12/12](engineering/benchmark.jsonl)，[複測 12/12](engineering/repeat.jsonl)，除計時外逐筆一致|
+|合成流程|[舊觀測](after.jsonl)|[獨立診斷 19 筆](engineering/independent.jsonl)，第 8–14 筆計畫及續作文字改變，其他 12 筆一致|
+|真實模型、教師、Drive|未測|NOT_RUN，無人工工時或節省比例|
 
-1. **Benchmark 1.0 `test_S3_entry` 基準腳本差異**：
-   - `benchmarks/reliability/benchmark.py` 為改善前基準（依指示保留未改），其 `test_S3_entry` 在 `missing` 情境僅移除 `vmax-teaching-skills-chatgpt-work` 而保留 canonical `vmax-teaching-skills`，並硬編碼斷言輸出必須包含 `未偵測到 vmax-teaching-skills-chatgpt-work`。
-   - 依 REL-002 移除硬編碼後，`routing.py` 在 `vmax-teaching-skills` 仍存在時會正確回退至 `vmax-teaching-skills`；在 `collision` 情境則正確報告 `未偵測到 vmax-teaching-skills` 並 exit `1`。因此 Benchmark 1.0 其餘 11 案全過，僅 `test_S3_entry` 因基準斷言本身假設舊硬編碼而呈 `FAIL`。
-2. **舊版無 `skill_sha256` 之 `.vmax-managed-skills.json`**：既有 Codex 安裝目錄若首次升級至此版 `sync_codex_skills.ps1`，未記錄雜湊的舊目錄會被視為未納管而保守跳過，需教師確認後加 `-Force` 一次建立基線。
-3. **尚未實測項目**：真實 LLM 呼叫、Google Drive `00_Runtime_State` 遠端讀寫與 Linux/macOS CI 執行結果。
+Benchmark 逐案時間合計 12.609 秒與 9.126 秒，未含啟動。S 組使用暫存技能目錄，A 組使用合成檔案與既有驗證器。R 組確有啟動 CLI，但教學判定由測試端作出。M 組只評合成事件序列。未用合成成功代替真實模型執行。新舊執行器雜湊不同，唯一變更是在既有多入口 ChatGPT 測試情境明設 VMAX_PLATFORM=chatgpt，避免把歧義當作預設選擇。原斷言不變，另有獨立未指定平台、衝突、缺件與復原測試。
 
----
+## REL-001｜授權與意圖
 
-## 五、Phase 4 建議實作規格（REL-005 至 REL-008）
+[routing.intent](../../../routing.py) 供 route 與 [project.steps](../../../project.py) 共用。依子句分出審查與授權製作，保留審查對象。只有「修正版」而未再說對象時沿用前述審查內容。沒有增設教師核准節點。
 
-詳見獨立規格文件：[REL-005_to_008_specs.md](REL-005_to_008_specs.md)。
+|指令|實測行為|
+|---|---|
+|只檢查國語簡報／檢查國語簡報，不要製作|只走審查|
+|檢查國語簡報，請製作修正版|保留審查與國語製作|
+|只檢查簡報，同時製作學習單|保留兩個動作，不製作簡報|
+|不要製作簡報，請製作學習單|只安排學習單製作|
+|只檢查這份高中地理簡報，同時製作學習單|保留高中學習單技能，不安排製作簡報|
 
----
+這是明確語句的規則判定。未涵蓋任意省略、反諷及多輪撤回授權。仍需遵循教師原有核准範圍。
 
-## 六、跨倉庫版本依賴
+## REL-002｜入口選擇
 
-| 倉庫 | 分支 | 基準 Commit | Phase 3 角色 |
-|---|---|---|---|
-| `beyelin6/vmax-ai-os` | `dev/reliability-2027` | `f42a379` | 修正 `routing.py`、`vmax.py`、`support.py`、`project.py`、`core.py`、`test.py`；新增 `docs/reliability-2027/phase3/` 驗收套件與紀錄 |
-| `beyelin6/vmax-teaching-skills` | `dev/reliability-2027` | `745ffac` | 修正 `scripts/sync_codex_skills.ps1` 客製化技能保護；保留其餘 87 項契約與結構測試不變 |
+[vmax.py](../../../vmax.py) 支援 --platform，其次讀 VMAX_PLATFORM，預設 auto。以有效清單辨識 generic、chatgpt 或 chatgpt-work、codex、gemini、antigravity、claude。Codex 完整同步只安裝 skills/，沒有專用 launcher 時可用通用入口。auto 只有一個入口才自動選取，多個回傳 3，plan --apply 不落盤。已用真實入口檔驗證，不表示曾呼叫平台模型。過去無設定且同時放置多入口者可一次設定環境變數。
 
----
+## REL-003｜嚴格路由與證據
 
-## 重跑指令
+[原始 JSON 回條](engineering/strict.jsonl) 由實際 CLI 產生。一般 route 保持文字輸出與選配工具提示。自動化先執行 route --strict，僅收到 READY 才按原有核准流程繼續。此旗標不替 plan、resume 或執行器作決定。
 
-```sh
-# 1. vmax-ai-os 核心與 Phase 3 回歸測試
-python test.py
-python -m unittest docs/reliability-2027/phase3/test_phase3_reliability.py -v
+|退出碼|意義|
+|---|---|
+|0 READY|必要技能已讀到非空正文，且所有指定版本吻合|
+|1 MISSING|missing 列出必要技能缺失或無法載入|
+|2|命令參數格式錯誤，沿用 argparse|
+|3 AMBIGUOUS|candidates 列出可選入口|
+|4 VERSION_MISMATCH|mismatches 列出版本缺漏或不符項目|
+|5 CONFLICT|有效選用技能另有錯置的同名宣告|
 
-# 2. vmax-teaching-skills 結構與 87 項契約測試（需 requirements-dev.txt）
-cd ../vmax-teaching-skills
-python scripts/validate_repository.py
-python -m unittest discover -s tests -p "test_*.py"
+[support.inventory](../../../support.py) 讀取原始位元，校驗目錄、宣告、描述與編碼。present 指有效登錄，loaded 指本機讀到非空正文。sha256 用於辨認本次讀取內容，不能證明可信來源。未提供 --require-version 時 version_match 為 null。execution 為 null，沒有推論模型確實遵守技能。選配助手仍允許備援，有必要時可用版本要求將具名工具列為必要項。
+
+## REL-004｜安裝與同步
+
+主庫正式 install 在暫存專案保留自訂 SKILL.md；核心腳本也覆測歷史版本備份、升級與還原。未發現正式安裝器把兩個不同來源入口合併，故未改目錄或重新命名技能。教學庫正式同步只掃 skills/，完整 29 項清單不含 chatgpt-work/。原本按資料夾名強制拼裝造成的同名覆蓋仍屬合成情境。
+
+實際發現 [Codex 同步腳本](https://github.com/beyelin6/vmax-teaching-skills/blob/f56ba37/scripts/sync_codex_skills.ps1) 遇自訂同名、來源宣告錯置、已管理目錄內本機編輯與既存 .previous 時仍成功。現在先檢查整批來源、既有管理清單、目錄摘要和備份，搬動前複查目的地與暫存副本。衝突回報 CONFLICT；保留既有單目錄回復程序。沒有引入新服務或資料庫。
+
+**相容性限制**　舊清單缺摘要時只接受與新來源完全相同的目錄，否則需先人工確認差異。未納管同名目錄也會停止。沒有實測中途斷電、兩個同步程序同時寫入、整批交易回復、正式使用者目錄或 Windows PowerShell 5.1。兩庫可獨立使用；需要本次同步防護時須採用教學庫 f56ba37 或其後相容版本，單更新 OS 不會更新教學庫腳本。
+
+## 最終版本重跑與後續
+
+在相鄰工作樹 vmax-ai-os、lab27-skills，安裝教學庫 requirements-dev.txt 的環境下，設定 PYTHONUTF8=1、PYTHONDONTWRITEBYTECODE=1。從主庫執行下列命令。同步測試自行建立本機 Git 倉庫並明設 cache 與 destination，勿直接用預設個人路徑執行同步。
+
+```powershell
+py -3.12 test.py
+py -3.12 docs/reliability-2027/antigravity/test_regression_2027.py -v
+py -3.12 benchmarks/reliability/test_phase3.py
+py -3.12 docs/reliability-2027/phase3/test_phase3_reliability.py -v
+py -3.12 benchmarks/reliability/benchmark.py
+$env:VMAX_PLATFORM='chatgpt'
+py -3.12 docs/reliability-2027/independent/probe.py ../lab27-skills
+Set-Location ../lab27-skills
+py -3.12 tests/sync_isolated.py
+py -3.12 -m unittest discover -s tests -p "test_*.py" -v
+py -3.12 scripts/validate_repository.py
 ```
+
+[Phase 4 實作規格與驗收案例](phase4-spec.md)

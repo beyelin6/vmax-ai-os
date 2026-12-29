@@ -1,0 +1,196 @@
+test_generic (__main__.Reliability.test_generic) ... FAIL
+test_installer_custom_and_collision (__main__.Reliability.test_installer_custom_and_collision) ... FAIL
+test_launchers (__main__.Reliability.test_launchers) ...
+  test_launchers (__main__.Reliability.test_launchers) (platform='chatgpt-work') ... FAIL
+  test_launchers (__main__.Reliability.test_launchers) (platform='codex') ... FAIL
+  test_launchers (__main__.Reliability.test_launchers) (platform='gemini') ... FAIL
+  test_launchers (__main__.Reliability.test_launchers) (platform='antigravity') ... FAIL
+  test_launchers (__main__.Reliability.test_launchers) (platform='claude') ... FAIL
+test_launchers (__main__.Reliability.test_launchers) ... FAIL
+test_scope (__main__.Reliability.test_scope) ...
+  test_scope (__main__.Reliability.test_scope) (q='只檢查簡報，同時製作學習單') ... FAIL
+  test_scope (__main__.Reliability.test_scope) (q='只檢查國語簡報，同時製作學習單') ... FAIL
+  test_scope (__main__.Reliability.test_scope) (q='請製作學習單，但只檢查簡報') ... FAIL
+test_strict_restore_version (__main__.Reliability.test_strict_restore_version) ... FAIL
+
+======================================================================
+FAIL: test_generic (__main__.Reliability.test_generic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 68, in test_generic
+    self.assertIn(BASE, self.cli('route','國語簡報'))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 1 != 0 : 快速 ｜ vmax-teaching-skills-chatgpt-work
+未偵測到 vmax-teaching-skills-chatgpt-work 請核對目錄或提供技能原文
+
+
+======================================================================
+FAIL: test_installer_custom_and_collision (__main__.Reliability.test_installer_custom_and_collision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 99, in test_installer_custom_and_collision
+    data = json.loads(self.cli('route','國語簡報','--strict','--platform','gemini',rc=1))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 1 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --strict --platform gemini
+
+
+======================================================================
+FAIL: test_launchers (__main__.Reliability.test_launchers) (platform='chatgpt-work')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 57, in test_launchers
+    self.assertIn(name, self.cli('route','國語簡報','--platform',platform))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 0 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --platform chatgpt-work
+
+
+======================================================================
+FAIL: test_launchers (__main__.Reliability.test_launchers) (platform='codex')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 57, in test_launchers
+    self.assertIn(name, self.cli('route','國語簡報','--platform',platform))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 0 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --platform codex
+
+
+======================================================================
+FAIL: test_launchers (__main__.Reliability.test_launchers) (platform='gemini')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 57, in test_launchers
+    self.assertIn(name, self.cli('route','國語簡報','--platform',platform))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 0 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --platform gemini
+
+
+======================================================================
+FAIL: test_launchers (__main__.Reliability.test_launchers) (platform='antigravity')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 57, in test_launchers
+    self.assertIn(name, self.cli('route','國語簡報','--platform',platform))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 0 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --platform antigravity
+
+
+======================================================================
+FAIL: test_launchers (__main__.Reliability.test_launchers) (platform='claude')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 57, in test_launchers
+    self.assertIn(name, self.cli('route','國語簡報','--platform',platform))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 0 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --platform claude
+
+
+======================================================================
+FAIL: test_launchers (__main__.Reliability.test_launchers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 59, in test_launchers
+    self.assertIn(BASE+'-chatgpt-work', self.cli('route','國語簡報','--platform','chatgpt'))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 0 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --platform chatgpt
+
+
+======================================================================
+FAIL: test_scope (__main__.Reliability.test_scope) (q='只檢查簡報，同時製作學習單')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 43, in test_scope
+    self.assertIn('製作講義與答案', plan)
+AssertionError: '製作講義與答案' not found in ' 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜待辦\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜待辦\n下一步：確認目標、年級與來源\n'
+
+======================================================================
+FAIL: test_scope (__main__.Reliability.test_scope) (q='只檢查國語簡報，同時製作學習單')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 43, in test_scope
+    self.assertIn('製作講義與答案', plan)
+AssertionError: '製作講義與答案' not found in ' 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜待辦\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜待辦\n下一步：確認目標、年級與來源\n'
+
+======================================================================
+FAIL: test_scope (__main__.Reliability.test_scope) (q='請製作學習單，但只檢查簡報')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 43, in test_scope
+    self.assertIn('製作講義與答案', plan)
+AssertionError: '製作講義與答案' not found in ' 2026-12-29\n- 1. 確認目標、年級與來源｜vmax-router（檔案可見）｜待辦\n- 2. 只檢查指定內容｜vmax-review（檔案可見）｜待辦\n下一步：確認目標、年級與來源\n'
+
+======================================================================
+FAIL: test_strict_restore_version (__main__.Reliability.test_strict_restore_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 77, in test_strict_restore_version
+    self.assertEqual(route(1)['missing'], [name])
+                     ^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 75, in route
+    return json.loads(self.cli('route','製作國語簡報','--strict','--platform','gemini',*flags,rc=rc))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\test_phase3.py", line 22, in cli
+    self.assertEqual(result.returncode, rc, result.stdout + result.stderr)
+AssertionError: 2 != 1 : usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}] [--retest]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --strict --platform gemini
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.338s
+
+FAILED (failures=12)
+exit=1

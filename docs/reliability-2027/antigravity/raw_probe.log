@@ -1,0 +1,15 @@
+PASS               | T01_ai_os_install_health_restore                 | check/install/health/discover/doctor/custom-preserve/restore executed
+RISK_OBSERVED      | T02_ai_os_version_string_drift                   | vmax.py reports skill upgrade target as 1.8 while OS/lock/README are 1.9.2 (intentional per README but no skill-level VERSION file)
+PASS               | T03_ai_os_health_on_teaching_skills              | Copied 30 teaching skills+launcher; discover=30, health issues=0
+DEFECT_REPRODUCED  | T04_routing_platform_hardcode                    | routing.py hardcodes vmax-teaching-skills-chatgpt-work for 國語 even when vmax-teaching-skills-antigravity is installed
+DEFECT_REPRODUCED  | T05_routing_clauses_and_audit_override           | audit_only() regex ('只檢查...') suppresses production() even when query also asks '同時製作學習單'
+PASS               | T06_teaching_skills_bundle_build_verify          | build_portable_bundle + verify_portable_bundle passed for antigravity and gemini targets
+PASS               | T07_stale_lock_and_unlock_recovery               | Stale VMAX-1.9.2 lock blocked writes, preview kept lock, unlock --apply cleared lock and unblocked writes
+PASS               | T08_unknown_or_empty_lock_rejected               | unlock --apply safely refuses empty or unknown-format lock files
+PASS               | T09_live_lock_blocks_unlock_and_serializes_write | Live guard blocked unlock --apply immediately and serialized add --apply (1.4s wait)
+PASS               | T10_concurrent_done_duplicate_step               | Concurrent done for same step P01|1 serialized: 1 succeeded, 1 rejected
+PASS               | T11_backup_recover_and_traversal_block           | backup/recover succeeded, existing target blocked, path traversal zip blocked
+PASS               | T12_evidence_chain_and_pii_gate                  | done --apply rejected student PII, empty proof, and out-of-order step
+RISK_OBSERVED      | T13_output_manifest_physical_existence_gap       | output-manifest.schema.json validates string minLength for RENDER_VERIFIED but no CLI tool checks physical asset_ref/verification_report_ref existence on disk
+PASS               | T14_cross_agent_sync_and_rule_conflict           | sync detected VMAX-RULE conflict between incoming preference and target SKILL.md and aborted with zero partial write
+RISK_OBSERVED      | T15_cross_agent_duplicate_launcher_registration  | health() does not warn when multiple platform launchers (antigravity + codex) coexist in the same skills dir

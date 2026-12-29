@@ -1,0 +1,33 @@
+test_concurrent_done_prevents_duplicate_step_completion (__main__.VMaxReliabilityRegressionTests.test_concurrent_done_prevents_duplicate_step_completion) ... ok
+test_done_rejects_student_pii_and_empty_proof (__main__.VMaxReliabilityRegressionTests.test_done_rejects_student_pii_and_empty_proof) ... ok
+test_live_write_guard_blocks_unlock (__main__.VMaxReliabilityRegressionTests.test_live_write_guard_blocks_unlock) ... ok
+test_routing_chinese_prefers_installed_platform_launcher (__main__.VMaxReliabilityRegressionTests.test_routing_chinese_prefers_installed_platform_launcher)
+Defect T04: routing.py hardcodes vmax-teaching-skills-chatgpt-work for 國語. ... FAIL
+test_routing_mixed_audit_and_production_not_dropped (__main__.VMaxReliabilityRegressionTests.test_routing_mixed_audit_and_production_not_dropped)
+Defect T05: audit_only() regex suppresses production() even when query asks to produce. ... FAIL
+test_stale_lock_recovery_and_unknown_lock_rejection (__main__.VMaxReliabilityRegressionTests.test_stale_lock_recovery_and_unknown_lock_rejection) ... ok
+test_sync_aborts_atomically_on_skill_rule_conflict (__main__.VMaxReliabilityRegressionTests.test_sync_aborts_atomically_on_skill_rule_conflict) ... ok
+
+======================================================================
+FAIL: test_routing_chinese_prefers_installed_platform_launcher (__main__.VMaxReliabilityRegressionTests.test_routing_chinese_prefers_installed_platform_launcher)
+Defect T04: routing.py hardcodes vmax-teaching-skills-chatgpt-work for 國語.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\docs\reliability-2027\antigravity\test_regression_2027.py", line 160, in test_routing_chinese_prefers_installed_platform_launcher
+    self.assertIn("vmax-teaching-skills-antigravity", res.stdout)
+AssertionError: 'vmax-teaching-skills-antigravity' not found in '快速 ｜ vmax-teaching-skills-chatgpt-work\n未偵測到 vmax-teaching-skills-chatgpt-work 請核對目錄或提供技能原文\n'
+
+======================================================================
+FAIL: test_routing_mixed_audit_and_production_not_dropped (__main__.VMaxReliabilityRegressionTests.test_routing_mixed_audit_and_production_not_dropped)
+Defect T05: audit_only() regex suppresses production() even when query asks to produce.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\docs\reliability-2027\antigravity\test_regression_2027.py", line 170, in test_routing_mixed_audit_and_production_not_dropped
+    self.assertIn("high-school-review-notes", res.stdout)
+AssertionError: 'high-school-review-notes' not found in '快速 ｜ vmax-review\n'
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.496s
+
+FAILED (failures=2)
+exit=1

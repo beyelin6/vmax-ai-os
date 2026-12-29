@@ -3,17 +3,33 @@ from datetime import datetime
 from pathlib import Path
 import core
 
-def inventory(target):
+def inventory(target, receipts=None, conflicts=None):
     for path in sorted(target.glob('*/SKILL.md')):
         if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
             continue
-        text=path.read_text(encoding='utf-8-sig',errors='replace')
+        try:
+            raw=path.read_bytes()
+            text=raw.decode('utf-8-sig')
+        except (OSError,UnicodeError):
+            if conflicts is not None:
+                conflicts[path.parent.name]='unreadable'
+            continue
+        text=text.replace('\r\n','\n')
         parts=text.split('---',2)
         if len(parts)!=3 or parts[0].strip():
             continue
         meta=dict(re.findall(r'^(name|description):[ \t]*(.+)$',parts[1],re.M))
-        if meta.get('name')==path.parent.name and meta.get('description','').strip():
+        if (meta.get('name')==path.parent.name and meta.get('description','').strip()
+                and len(re.findall('^name:',parts[1],re.M))==1):
+            if receipts is not None:
+                import hashlib
+                version=re.search(r'^(?:版本：|version:)[ \t]*([^\n]+)',text,re.M)
+                receipts[path.parent.name]=dict(present=True,loaded=bool(parts[2].strip()),
+                    version=version[1].strip().strip('"\'') if version else None,
+                    sha256=hashlib.sha256(raw).hexdigest(),execution=None)
             yield path.parent.name,meta['description'],parts[2]
+        elif conflicts is not None:
+            conflicts[path.parent.name]=meta.get('name','invalid')
 
 def snapshot(notes,a):
     if not a.output:
@@ -79,10 +95,11 @@ def run(root,a,source):
             print('已追加',file)
         return
     target=a.skills_dir or root/'.agents/skills'
-    skills={n:(d,b) for n,d,b in inventory(target)}
+    receipts,conflicts={},{}
+    skills={n:(d,b) for n,d,b in inventory(target,receipts if a.strict else None,conflicts)}
     if a.action=='route':
         import routing
-        return routing.show(a,skills,target=target,source=source)
+        return routing.show(a,skills,receipts,conflicts,target,source)
     print('技能目錄',target,'可辨識',len(skills))
     if a.action=='discover':
         for n,(d,_) in skills.items():

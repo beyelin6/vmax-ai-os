@@ -1,0 +1,13 @@
+test_duplicate_alias_and_empty_body (__main__.Reliability.test_duplicate_alias_and_empty_body) ... ok
+test_generic (__main__.Reliability.test_generic) ... ok
+test_installer_custom_and_collision (__main__.Reliability.test_installer_custom_and_collision) ... ok
+test_launchers (__main__.Reliability.test_launchers) ... ok
+test_qualified_restriction (__main__.Reliability.test_qualified_restriction) ... ok
+test_scope (__main__.Reliability.test_scope) ... ok
+test_strict_restore_version (__main__.Reliability.test_strict_restore_version) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.473s
+
+OK
+exit=0

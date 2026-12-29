@@ -1,0 +1,11 @@
+test_duplicate_source_declaration (__main__.SyncTests.test_duplicate_source_declaration) ... ok
+test_existing_backup (__main__.SyncTests.test_existing_backup) ... ok
+test_full_inventory_and_unrelated_skill (__main__.SyncTests.test_full_inventory_and_unrelated_skill) ... ok
+test_unmanaged_same_name (__main__.SyncTests.test_unmanaged_same_name) ... ok
+test_update_then_preserve_local_edit (__main__.SyncTests.test_update_then_preserve_local_edit) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 31.064s
+
+OK
+exit=0

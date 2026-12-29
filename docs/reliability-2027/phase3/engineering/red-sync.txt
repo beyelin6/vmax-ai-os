@@ -1,0 +1,50 @@
+test_duplicate_source_declaration (__main__.SyncTests.test_duplicate_source_declaration) ... FAIL
+test_existing_backup (__main__.SyncTests.test_existing_backup) ... FAIL
+test_unmanaged_same_name (__main__.SyncTests.test_unmanaged_same_name) ... FAIL
+test_update_then_preserve_local_edit (__main__.SyncTests.test_update_then_preserve_local_edit) ... FAIL
+
+======================================================================
+FAIL: test_duplicate_source_declaration (__main__.SyncTests.test_duplicate_source_declaration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 50, in test_duplicate_source_declaration
+    self.sync(False)
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 37, in sync
+    self.assertEqual(result.returncode == 0, ok, result.stderr[-350:])
+AssertionError: True != False : b"Cloning into '<HOME>\\AppData\\Local\\Temp\\tmpaln9oilk\\cache'...\nwarning: --depth is ignored in local clones; use file:// instead.\ndone.\n"
+
+======================================================================
+FAIL: test_existing_backup (__main__.SyncTests.test_existing_backup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 68, in test_existing_backup
+    self.sync(False)
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 37, in sync
+    self.assertEqual(result.returncode == 0, ok, result.stderr[-350:])
+AssertionError: True != False : b'From <HOME>\\AppData\\Local\\Temp\\tmpf5alv38p\\repo\n * branch            main       -> FETCH_HEAD\n'
+
+======================================================================
+FAIL: test_unmanaged_same_name (__main__.SyncTests.test_unmanaged_same_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 44, in test_unmanaged_same_name
+    self.sync(False)
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 37, in sync
+    self.assertEqual(result.returncode == 0, ok, result.stderr[-350:])
+AssertionError: True != False : b"Cloning into '<HOME>\\AppData\\Local\\Temp\\tmpc9m8ro53\\cache'...\nwarning: --depth is ignored in local clones; use file:// instead.\ndone.\n"
+
+======================================================================
+FAIL: test_update_then_preserve_local_edit (__main__.SyncTests.test_update_then_preserve_local_edit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 60, in test_update_then_preserve_local_edit
+    self.sync(False)
+  File "D:\beye\lab27-skills\scripts\test_sync_isolated.py", line 37, in sync
+    self.assertEqual(result.returncode == 0, ok, result.stderr[-350:])
+AssertionError: True != False : b'From <HOME>\\AppData\\Local\\Temp\\tmpnhn42yut\\repo\n * branch            main       -> FETCH_HEAD\n'
+
+----------------------------------------------------------------------
+Ran 4 tests in 14.132s
+
+FAILED (failures=4)
+exit=1
