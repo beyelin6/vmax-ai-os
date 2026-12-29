@@ -5,11 +5,28 @@ import json,re
 # points and the bundled workflow skills must be discoverable before use.
 OPTIONAL = {'助手', 'vmax-social-teaching', 'parents-day-architect', 'high-school-review-notes',
             'vmax-design', 'vmax-social-slides', 'bee-slide-layout', 'compress-teaching-pdf'}
+EXTERNAL={'vmax-social-teaching','vmax-social-slides','bee-slide-layout','edu-song-mv-studio',
+          'bee-writing-class','high-school-review-notes'}
+PRODUCTS = (
+    ('預習單|課前預習學習單|課前任務','準備預習單','prestudy-worksheet'),
+    ('課後短文(?:學習)?單|短文學習單|童詩仿作單|微寫作單','準備課後短文單','postlesson-short-writing-worksheet'),
+    ('形近字|多音字|字義比較|字群比較','準備字群比較頁','character-group-visual-comparison'),
+    ('複習歌|教學歌曲|歌曲影片|歌曲.?MV|教學.?MV','規劃複習歌曲 MV','edu-song-mv-studio'),
+    ('作文教學|寫作課設計|作文分鏡','準備作文教學','bee-writing-class'),
+    ('高中.*(?:重點|複習|手寫)筆記|學測.*筆記','整理高中重點筆記','high-school-review-notes'),
+    ('親師手冊|班級手冊|教育文件','整理手冊版面','vmax-education-document-design'),
+)
 ENTRY = 'vmax-teaching-skills'
+
+
+def context_only(query):
+    return bool(re.fullmatch(r'(?:V-?MAX\s*)?(?:確認|下一步|繼續這一課|繼續本課|做這一課|繼續)[。！! ]*',query.strip(),re.I))
+
+
 PLATFORMS = ('chatgpt-work','gemini','codex','antigravity','claude')
 AUDIT = re.compile('檢查|審查|校對|驗收|審核|品管')
 CREATE = re.compile('製作|重製|產出|建立|設計|美編|美化|排版|重排|另做|加做|做一份')
-NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿|不)\s*(?:再|重新)?(?:'+CREATE.pattern+'|做|修改|改動|更改|覆寫)')
+NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿|不)\s*(?:再|重新)?(?:'+CREATE.pattern+'|做|修改|改動|更改|覆寫|生成|重做|重畫|更動|重製|修正|啟動|產生|做成|寫|編輯)')
 CLAUSE = re.compile(r'[，。！？,!?；;\n]|但是|但|改為|改成|同時|並且|並(?=請?製作)')
 
 
@@ -65,13 +82,25 @@ def intent(goal,skills,platform):
     return review,production(work,skills,platform)
 
 
+def has_slide(text):
+    return bool(re.search('簡報|投影片|PPT',text,re.I))
+
+
 def production(goal,skills,platform):
     def has(pattern):
         return re.search(pattern,goal,re.I)
-    if has('親師手冊|班級手冊') and has('美化|美編|重排|排版'):
-        return [('整理手冊版面','vmax-education-document-design')]
+    products=[(label,name) for pattern,label,name in PRODUCTS if has(pattern)]
+    if products:
+        # Do not expand a standalone worksheet into a whole course.
+        extra=[]
+        for clause in re.split(r'[，,；;]|同時|以及|和|與|並且',goal):
+            if has_slide(clause) and not any(re.search(p,clause,re.I) for p,_,_ in PRODUCTS):
+                extra.extend(production(clause,skills,platform))
+        return list(dict.fromkeys(products+extra))
     social=has('社會|歷史|地理|公民')
     actions=[]
+    if has('社會') and has_slide(goal) and not has('講義|學習單|複習筆記'):
+        return [('製作社會科簡報','vmax-social-slides')]
     if has('國語'):
         actions.append(('製作國語教材',entry_for(skills,platform)))
     elif social:
@@ -114,7 +143,7 @@ def select(query,mode,skills,platform='auto'):
     names.extend(n for _,n in actions)
     explicit=[n for n in re.findall(r'[a-z0-9]+(?:-[a-z0-9]+)+',query)
               if n in skills and n not in ('vmax-router','vmax-grill')]
-    if explicit and not only:
+    if explicit and not only and not NO_CREATE.search(query):
         names=explicit+[n for n in names if n=='vmax-project']
     for n,pattern in [('health','健檢|技能衝突|版本|盤點|依賴'),('review','試題|品管|審查|校對|驗收|審核'),
         ('bridge','交接比對|關聯搜尋|偏好衝突|同步'),('memory','記憶整理|整理記憶|去重'),
@@ -157,15 +186,27 @@ def verify_skill(name, receipt, target, source, expected, approved):
         elif expected:
             state='MATCH'
     ok=None if state=='UNKNOWN' else state!='MISMATCH'
-    item.update(version_status=state,version_ok=ok,version_match=ok,
+    item.update(version_state={'APPROVED_CUSTOM':'custom','BUNDLED':'match'}.get(state,state.lower()),version_status=state,version_ok=ok,version_match=ok,
                 expected_version=expected,requires_verification=bool(expected or approved or bundled.is_file()))
     return item
 
 
 def show(a,skills,receipts,conflicts,target,source):
+    if context_only(a.keyword):
+        if a.checkpoint:
+            import evidence
+            evidence.run(a.project.resolve(),a)
+        print(json.dumps(dict(status='CONTEXT_REQUIRED',skills=[],approval_granted=False,exit=8))
+              if a.strict else '需要有效課程 checkpoint，未核准或啟動任何工作')
+        raise SystemExit(8)
+    if a.checkpoint:
+        raise SystemExit('--checkpoint 僅供狀態短指令或 resume 使用')
     try:
         mode,names=select(a.keyword,a.mode,skills,a.platform)
     except NoAuthorization:
+        if a.json and not a.explicit_strict:
+            print(json.dumps(dict(status='NO_AUTHORIZED_ACTION',skills=[],exit=0)))
+            return
         if a.strict:
             print(json.dumps(dict(status='NO_AUTHORIZED_ACTION',skills=[],missing=[],exit=6)))
         else:
@@ -192,7 +233,12 @@ def show(a,skills,receipts,conflicts,target,source):
             item=verify_skill(name,receipts.get(name),target,source,required.get(name),approved.get(name))
             evidence[name]=item
             if not item['loaded']:
-                (optional if name in OPTIONAL and not pinned else missing).append(name)
+                advisory=(name=='bee-slide-layout' and a.json and not a.explicit_strict)
+                (optional if (name in OPTIONAL-EXTERNAL or advisory) and not pinned else missing).append(name)
+            elif not re.sub(r'(?m)^#+[^\n]*','',skills[name][1]).strip():
+                item['loaded']=False
+                if a.explicit_strict or pinned:
+                    missing.append(name)
             elif item['version_ok'] is False:
                 mismatches.append(name)
             elif item['version_ok'] is None and item['requires_verification']:
@@ -210,7 +256,7 @@ def show(a,skills,receipts,conflicts,target,source):
         if a.json:
             status={'READY':'OK','MISSING':'MISSING_REQUIRED'}.get(status,status)
         print(json.dumps(dict(status=status,mode=mode,skills=names,missing=missing,ambiguous=[],
-                              exit=code,missing_optional=optional,verification=evidence,evidence=evidence,
+                              exit=code,external_dependencies=[n for n in names if n in EXTERNAL],missing_optional=optional,verification=evidence,evidence=evidence,
                               conflicts=conflicts,mismatches=mismatches,unknown=unknown),ensure_ascii=False))
         raise SystemExit(code)
     if mode=='訪談' and names[0] in skills:
@@ -221,7 +267,7 @@ def show(a,skills,receipts,conflicts,target,source):
     for n in names:
         if n not in skills and n!='助手':
             print('未偵測到',n,'請核對目錄或提供技能原文')
-            if n not in OPTIONAL:
+            if n not in OPTIONAL or n in EXTERNAL and len(names)==1 and n!='bee-slide-layout':
                 missing=True
     if missing:
         raise SystemExit(1)

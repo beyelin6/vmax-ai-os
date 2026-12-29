@@ -82,7 +82,6 @@ def run(root,a):
     terms=list(dict.fromkeys(a.keyword.casefold().split()))
     if a.action=='search' and not terms:
         raise SystemExit('請輸入搜尋詞')
-    notes.mkdir(exist_ok=True)
     rows=[('ledger',k,s,s.casefold()) for k,(s,live) in local.items() if live]
     for name in ('methods','preferences'):
         path=notes/(name+'.md')
@@ -90,6 +89,16 @@ def run(root,a):
             for i,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
                 if line.strip() and not line.startswith('#'):
                     rows.append((name,str(i),line,line.casefold()))
+    if a.action=='search':
+        # Only search the already-read snapshot. Do not open or refresh SQLite.
+        scored=[(sum(term in folded for term in terms),src,key,body)
+                for src,key,body,folded in rows]
+        print('索引筆數',len(rows))
+        for score,src,key,body in sorted(scored,key=lambda row:(-row[0],row[1],row[2]))[:30]:
+            if score:
+                print(score,src,core.display(key+' '+body,a))
+        return
+    notes.mkdir(exist_ok=True)
     if db.exists() and db.stat().st_nlink!=1:
         raise SystemExit('略過硬連結')
     conn=sqlite3.connect(db)
@@ -103,8 +112,4 @@ def run(root,a):
             conn.execute('DELETE FROM vmax_snapshot')
             conn.execute('INSERT INTO vmax_snapshot VALUES(?)',(digest,))
     print('索引筆數',len(rows))
-    if a.action=='search':
-        score='+'.join('(instr(folded,?)>0)' for _ in terms)
-        for row in conn.execute(f'SELECT {score} AS score,src,id,body FROM vmax_memory WHERE score>0 ORDER BY score DESC,src,id LIMIT 30',terms):
-            print(*row[:2],core.display(" ".join(row[2:]),a))
     conn.close()

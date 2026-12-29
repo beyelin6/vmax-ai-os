@@ -6,6 +6,7 @@ Run from vmax-ai-os root:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -108,7 +109,11 @@ class Phase31ReliabilityTests(unittest.TestCase):
             self.assertIn("合法客製 vmax-review", r_health_ok.stdout)
             self.assertIn("版本未知 vmax-teaching-skills-antigravity", r_health_ok.stdout)
 
-            r_route_ok = run_vmax(["route", str(proj), "檢查簡報", "--strict", "--json"])
+            # A local edit must be explicitly approved before it is a valid custom version.
+            cmd = ["route", str(proj), "檢查簡報", "--strict", "--json"]
+            self.assertEqual(run_vmax(cmd).returncode, 7)
+            approved = hashlib.sha256((skills / "vmax-review" / "SKILL.md").read_bytes()).hexdigest()
+            r_route_ok = run_vmax(cmd + ["--allow-custom", "vmax-review=" + approved])
             self.assertEqual(r_route_ok.returncode, 0, r_route_ok.stdout + r_route_ok.stderr)
             self.assertEqual(json.loads(r_route_ok.stdout)["verification"]["vmax-review"]["version_state"], "custom")
 
@@ -146,7 +151,7 @@ class Phase31ReliabilityTests(unittest.TestCase):
 
             r = subprocess.run(
                 [
-                    "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                    "powershell" if os.name == "nt" else "pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass",
                     "-File", str(sync_ps1),
                     "-CacheDir", str(TEACHING_ROOT),
                     "-CodexSkillsDir", str(codex_dir),

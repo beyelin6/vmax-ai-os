@@ -1,4 +1,8 @@
 import re
+
+TOOL_VERSION='1.9.2'
+LOCK_VERSION='1.9.2'
+ROUTER_VERSION='1.9.2'
 import os
 import errno
 import tempfile
@@ -50,7 +54,7 @@ def memory_access(root,args):
     writes = {'learn','add','receive','sync','flow','retro','use','plan','done','interview'}
     if args.action not in ('install','check','health','restore'):
         check_output(notes,root)
-    if not ((args.apply and args.action in writes) or args.action in ('index','search')):
+    if not ((args.apply and args.action in writes) or args.action=='index'):
         yield
         return
     notes.mkdir(exist_ok=True)
@@ -59,7 +63,7 @@ def memory_access(root,args):
         check_output(marker,root)
         try:
             with marker.open('x',encoding='ascii') as out:
-                out.write(f'VMAX-1.9.2 {os.getpid()}\n')
+                out.write(f'VMAX-{LOCK_VERSION} {os.getpid()}\n')
         except FileExistsError:
             raise SystemExit('有殘留或舊版鎖檔，請先執行 unlock 檢查')
         try:

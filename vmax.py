@@ -12,10 +12,11 @@ import tempfile
 import learning
 
 source = Path(__file__).resolve().parent / 'skills'
-parser = argparse.ArgumentParser(description='VMAX 1.9.2 離線管理')
-parser.add_argument('action', choices=['unlock','check','install','find','stats','learn','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
+parser = argparse.ArgumentParser(description=f'VMAX {core.TOOL_VERSION} 離線管理')
+parser.add_argument('action', choices=['version','verify-delivery','unlock','check','install','find','stats','learn','health','route','list','add','export','receive','dashboard','weekly','draft','restore','score','index','search','profile','conflicts','sync','panel','rank','journal','workflows','portrait','recommend','flow','retro','use','plan','done','resume','graph','maintain','discover','doctor','interview','recall','backup','recover'])
 parser.add_argument('project', type=Path)
 parser.add_argument('keyword', nargs='?', default='')
+parser.add_argument('--checkpoint',help='專案內的 checkpoint JSON 或單一課程版本目錄')
 parser.add_argument('--skills-dir', type=Path, help='指定已有的技能目錄，例如 Muse')
 parser.add_argument('--apply',action='store_true')
 parser.add_argument('--confirm-contact',action='store_true',help='確認以明文保存電話或 Email')
@@ -39,6 +40,7 @@ parser.add_argument('--json',action='store_true',help='以 JSON 輸出結構化�
 args = parser.parse_args()
 if args.strict and args.action not in ('route','health'):
     parser.error('--strict 僅供 route 或 health 使用')
+args.explicit_strict=args.strict
 if args.json and args.action!='route':
     parser.error('--json 僅供 route 使用')
 if args.json:
@@ -56,13 +58,26 @@ if args.slug is not None and args.action!='draft':
     parser.error('--slug 僅供 draft 使用')
 if args.retest and args.action!='learn':
     parser.error('--retest 僅供 learn 使用')
-if args.action in ('add','receive','export','route') and not args.keyword:
+if args.action in ('add','receive','export','route','verify-delivery','resume') and not args.keyword:
     parser.error('請指定資料')
 if args.action=='export' and not args.output:
     parser.error('請指定 --output')
 root = args.project.resolve(strict=True)
 if not root.is_dir():
     parser.error('請指定專案資料夾')
+
+if args.checkpoint and args.action not in ('resume','route','plan'):
+    parser.error('--checkpoint 僅供 plan、resume 或狀態查詢')
+if args.action=='version':
+    import json,evidence
+    def first(path):
+        return path.read_text(encoding='utf8').splitlines()[0] if path.is_file() else None
+    print(json.dumps(dict(tools=core.TOOL_VERSION,lock=core.LOCK_VERSION,router=core.ROUTER_VERSION,
+                          teaching=first(evidence.TEACH/'VERSION'),manifest=first(evidence.TEACH/'V-MAX_MANIFEST.md'))))
+    sys.exit(0)
+if args.action=='verify-delivery' or (args.action=='resume' and args.checkpoint):
+    import evidence
+    evidence.run(root,args)
 
 def update():
     target = (args.skills_dir.resolve(strict=True) if args.skills_dir
@@ -80,7 +95,7 @@ def update():
             if not any(core.same_text(dest.read_bytes(),b.read_bytes()) for b in (source.parent/'baseline'/src.parent.name).glob('*.txt')):
                 print('保留自訂或未知版本',dest)
                 continue
-            print('可升級至 1.8（現行技能版）',dest)
+            print('可升級至目前隨附版本',dest)
             if args.action == 'install':
                 if not backup:
                     backup = Path(tempfile.mkdtemp(prefix='vmax-backup-',dir=root))

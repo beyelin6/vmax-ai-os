@@ -9,10 +9,31 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+      - uses: actions/checkout@v4
+        with:
+          repository: beyelin6/vmax-teaching-skills
+          ref: 8a854c298a93e61f046c35c757606eda2c37c52a
+          path: .teaching
+          fetch-depth: 2
+          persist-credentials: false
+      - run: python -m pip install -r requirements-phase4.txt -r .teaching/requirements-dev.txt
       - run: python test.py
+      - name: Offline reliability regressions
+        env:
+          VMAX_TEACHING_ROOT: ${{ github.workspace }}/.teaching
+          PYTHONUTF8: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python benchmarks/reliability/test_phase3.py
+          python benchmarks/reliability/test_phase31.py
+          python docs/reliability-2027/antigravity/test_regression_2027.py -v
+          python docs/reliability-2027/phase3/test_phase3_reliability.py -v
+          python benchmarks/reliability/benchmark.py
+          python benchmarks/reliability/benchmark_1_1.py
+          python benchmarks/reliability/benchmark_1_2.py

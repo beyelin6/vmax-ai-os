@@ -6,7 +6,10 @@ import core
 
 def steps(goal,skills,platform):
     result=[('確認目標、年級與來源','vmax-router')]
-    from routing import intent,Ambiguous,NoAuthorization
+    from routing import intent,Ambiguous,NoAuthorization,context_only
+    if context_only(goal):
+        print("需要已繫結課程，請使用 resume")
+        raise SystemExit(8)
     try:
         review,actions=intent(goal,skills,platform)
     except NoAuthorization:
@@ -37,7 +40,7 @@ def run(root,a):
             return name
         if re.fullmatch('[a-z0-9-]+',name) and (target/name/'SKILL.md').is_file():
             return name+'（檔案可見）'
-        return name+'（未找到，助手接手）'
+        return name+'（未找到，需核對依賴）'
     def emit(text):
         if a.output:
             with core.open_output(a.output,root) as out:
@@ -80,11 +83,27 @@ def run(root,a):
             raise SystemExit('引用不存在或過期')
         from support import inventory
         names={n for n,_,_ in inventory(target)}
+        from routing import NO_CREATE, AUDIT, CREATE, CLAUSE
+        if (not a.apply and NO_CREATE.search(parts[1]) and not AUDIT.search(parts[1])
+                and not any(CREATE.search(c) and not NO_CREATE.search(c) for c in CLAUSE.split(parts[1]))):
+            print('只檢查指定內容的授權範圍：沒有獲准的動作，未建立計畫')
+            return
         p=dict(goal=parts[1],steps=steps(parts[1],names,a.platform),refs=refs)
+        if a.checkpoint:
+            import evidence
+            try:
+                evidence.latest(root,a.checkpoint,key)
+            except (OSError,ValueError,ImportError,TypeError,KeyError):
+                raise SystemExit('無法驗證 checkpoint 繫結')
+            p['checkpoint']=a.checkpoint
     else:
         if not path.is_file():
             raise SystemExit('找不到專案')
         p=json.loads(path.read_text(encoding='utf8'))
+    if a.action=='resume' and p.get('checkpoint'):
+        import evidence
+        a.checkpoint=p['checkpoint']
+        evidence.run(root,a)
     if a.action=='done':
         i=next((i for i,s in enumerate(p['steps'],1) if not s['proof']),None)
         if not i or len(parts)!=3 or parts[1]!=str(i) or not parts[2].strip():
@@ -120,6 +139,6 @@ def run(root,a):
         lines.append('相關經驗 '+k+' → '+text)
     if a.action=='graph':
         emit("""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VMAX 專案圖</title>
-<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　1.9.2<h2>"""+escape(core.display(lines[0][2:],a))+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(core.display(line,a) for line in lines[2+len(cards):]))+'</footer></html>')
+<style>body{max-width:760px;margin:auto;padding:5%;font:16px/1.8 system-ui;background:#eff5f5;color:#13424a}article{background:white;border-left:4px solid #14857b;padding:14px 20px;border-radius:10px}p{margin:6px 0;color:#53636a}footer{background:#153e47;color:white;border-radius:12px;margin-top:20px;padding:18px;white-space:pre-wrap}body{overflow-wrap:anywhere}</style>VMAX　/　"""+core.TOOL_VERSION+"""<h2>"""+escape(core.display(lines[0][2:],a))+'</h2>'+'<center>↓</center>'.join(cards)+'<footer>'+escape('\n'.join(core.display(line,a) for line in lines[2+len(cards):]))+'</footer></html>')
     else:
         emit('\n'.join(lines))
