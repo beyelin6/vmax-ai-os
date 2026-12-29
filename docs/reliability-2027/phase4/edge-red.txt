@@ -1,0 +1,25 @@
+FF
+======================================================================
+FAIL: test_R5_latest (benchmarks.reliability.benchmark_1_2.Lab.test_R5_latest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 212, in test_R5_latest
+    self.resume('BLOCKED','history')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_R7_new (benchmarks.reliability.benchmark_1_2.Lab.test_R7_new)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 239, in test_R7_new
+    self.resume('BLOCKED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.820s
+
+FAILED (failures=2)

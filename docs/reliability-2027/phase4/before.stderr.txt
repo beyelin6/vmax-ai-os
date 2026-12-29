@@ -1,0 +1,430 @@
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+test_D1_formats (__main__.Lab.test_D1_formats) (fmt='PNG') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 85, in test_D1_formats
+    self.verify('VERIFIED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 0
+
+test_D1_formats (__main__.Lab.test_D1_formats) (fmt='PDF') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 85, in test_D1_formats
+    self.verify('VERIFIED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 0
+
+test_D1_formats (__main__.Lab.test_D1_formats) (fmt='PPTX') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 85, in test_D1_formats
+    self.verify('VERIFIED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 0
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+test_D2_fake_or_changed (__main__.Lab.test_D2_fake_or_changed) (fmt='PDF') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 94, in test_D2_fake_or_changed
+    self.verify('BLOCKED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 1
+
+test_D2_fake_or_changed (__main__.Lab.test_D2_fake_or_changed) (fmt='PPTX') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 94, in test_D2_fake_or_changed
+    self.verify('BLOCKED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 1
+
+test_D2_fake_or_changed (__main__.Lab.test_D2_fake_or_changed) (fmt='PNG') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 94, in test_D2_fake_or_changed
+    self.verify('BLOCKED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 1
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+test_D3_review (__main__.Lab.test_D3_review) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 108, in test_D3_review
+    self.verify('BLOCKED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 1
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+test_D4_reference (__main__.Lab.test_D4_reference) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 120, in test_D4_reference
+    self.assertEqual(self.verify('UNVERIFIED')['outputs'][0]['kind'],kind)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 1
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'verify-delivery' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+test_D5_handoff (__main__.Lab.test_D5_handoff) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 128, in test_D5_handoff
+    self.verify('HANDOFF_READY')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 77, in verify
+    self.assertEqual(rc,0 if status=='VERIFIED' else 1)
+AssertionError: 2 != 1
+
+有殘留或舊版鎖檔，請先執行 unlock 檢查
+
+test_E1_readonly (__main__.Lab.test_E1_readonly) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 295, in test_E1_readonly
+    self.assertEqual(code,0)
+AssertionError: 1 != 0
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: argument action: invalid choice: 'version' (choose from 'unlock', 'check', 'install', 'find', 'stats', 'learn', 'health', 'route', 'list', 'add', 'export', 'receive', 'dashboard', 'weekly', 'draft', 'restore', 'score', 'index', 'search', 'profile', 'conflicts', 'sync', 'panel', 'rank', 'journal', 'workflows', 'portrait', 'recommend', 'flow', 'retro', 'use', 'plan', 'done', 'resume', 'graph', 'maintain', 'discover', 'doctor', 'interview', 'recall', 'backup', 'recover')
+
+test_E2_version (__main__.Lab.test_E2_version) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 302, in test_E2_version
+    self.assertEqual(rc,0)
+AssertionError: 2 != 0
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='幫我做國語預習單') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 259, in test_G1_gemini
+    self.assertEqual(data['skills'],[name])
+AssertionError: Lists differ: ['vmax-teaching-skills'] != ['prestudy-worksheet']
+
+First differing element 0:
+'vmax-teaching-skills'
+'prestudy-worksheet'
+
+- ['vmax-teaching-skills']
++ ['prestudy-worksheet']
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='做一課課後短文單') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 259, in test_G1_gemini
+    self.assertEqual(data['skills'],[name])
+AssertionError: Lists differ: ['language-application-builder'] != ['postlesson-short-writing-worksheet']
+
+First differing element 0:
+'language-application-builder'
+'postlesson-short-writing-worksheet'
+
+- ['language-application-builder']
++ ['postlesson-short-writing-worksheet']
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='做社會三上第一單元簡報') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 254, in test_G1_gemini
+    self.assertEqual(rc,1)
+AssertionError: 0 != 1
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='幫我做社會複習歌曲 MV') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 254, in test_G1_gemini
+    self.assertEqual(rc,1)
+AssertionError: 0 != 1
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='製作國語複習歌') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 254, in test_G1_gemini
+    self.assertEqual(rc,1)
+AssertionError: 0 != 1
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='繼續這一課') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 251, in test_G1_gemini
+    self.assertEqual((rc,data['status']),(8,'CONTEXT_REQUIRED'))
+AssertionError: Tuples differ: (0, 'READY') != (8, 'CONTEXT_REQUIRED')
+
+First differing element 0:
+0
+8
+
+- (0, 'READY')
++ (8, 'CONTEXT_REQUIRED')
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='下一步') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 251, in test_G1_gemini
+    self.assertEqual((rc,data['status']),(8,'CONTEXT_REQUIRED'))
+AssertionError: Tuples differ: (0, 'READY') != (8, 'CONTEXT_REQUIRED')
+
+First differing element 0:
+0
+8
+
+- (0, 'READY')
++ (8, 'CONTEXT_REQUIRED')
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='確認') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 251, in test_G1_gemini
+    self.assertEqual((rc,data['status']),(8,'CONTEXT_REQUIRED'))
+AssertionError: Tuples differ: (0, 'READY') != (8, 'CONTEXT_REQUIRED')
+
+First differing element 0:
+0
+8
+
+- (0, 'READY')
++ (8, 'CONTEXT_REQUIRED')
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='做一份三年級數學簡報') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 254, in test_G1_gemini
+    self.assertEqual(rc,1)
+AssertionError: 0 != 1
+
+test_G1_gemini (__main__.Lab.test_G1_gemini) (query='V-MAX 做這一課') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 251, in test_G1_gemini
+    self.assertEqual((rc,data['status']),(8,'CONTEXT_REQUIRED'))
+AssertionError: Tuples differ: (0, 'READY') != (8, 'CONTEXT_REQUIRED')
+
+First differing element 0:
+0
+8
+
+- (0, 'READY')
++ (8, 'CONTEXT_REQUIRED')
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) (query='接續國語課前預習單') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 269, in test_G2_specialized
+    self.assertIn(name,data['skills'])
+AssertionError: 'prestudy-worksheet' not found in ['vmax-project', 'vmax-teaching-skills', 'vmax-review']
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) (query='只修課後短文學習單第2題') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 269, in test_G2_specialized
+    self.assertIn(name,data['skills'])
+AssertionError: 'postlesson-short-writing-worksheet' not found in ['助手']
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) (query='國語形近字、多音字與字義比較頁') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 269, in test_G2_specialized
+    self.assertIn(name,data['skills'])
+AssertionError: 'character-group-visual-comparison' not found in ['vmax-teaching-skills']
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) (query='親師手冊') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 269, in test_G2_specialized
+    self.assertIn(name,data['skills'])
+AssertionError: 'vmax-education-document-design' not found in ['vmax-router']
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) (query='美編教育文件') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 269, in test_G2_specialized
+    self.assertIn(name,data['skills'])
+AssertionError: 'vmax-education-document-design' not found in ['vmax-router']
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) (query='作文教學') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 269, in test_G2_specialized
+    self.assertIn(name,data['skills'])
+AssertionError: 'bee-writing-class' not found in ['vmax-router']
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) (query='高中重點筆記') Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 269, in test_G2_specialized
+    self.assertIn(name,data['skills'])
+AssertionError: 'high-school-review-notes' not found in ['vmax-router']
+
+test_G2_specialized (__main__.Lab.test_G2_specialized) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 275, in test_G2_specialized
+    self.assertTrue({'prestudy-worksheet','postlesson-short-writing-worksheet'}<=set(data['skills']))
+AssertionError: False is not true
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --checkpoint cp.json
+
+test_R1_preserve (__main__.Lab.test_R1_preserve) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 165, in test_R1_preserve
+    a=self.resume('COMPLETE')
+      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 2 != 0
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --checkpoint cp.json
+
+test_R2_local_repair (__main__.Lab.test_R2_local_repair) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 173, in test_R2_local_repair
+    result=self.resume('REPAIR')
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 2 != 0
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --checkpoint cp.json
+
+test_R3_scope (__main__.Lab.test_R3_scope) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 183, in test_R3_scope
+    self.resume('BLOCKED')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 2 != 1
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --checkpoint cp.json
+
+test_R4_hold (__main__.Lab.test_R4_hold) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 195, in test_R4_hold
+    self.resume('WAITING_TEACHER')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 2 != 1
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --checkpoint history
+
+test_R5_latest (__main__.Lab.test_R5_latest) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 210, in test_R5_latest
+    self.assertEqual(self.resume('COMPLETE','history')['revision'],'r2')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 2 != 0
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --checkpoint cp.json
+
+test_R6_authorization (__main__.Lab.test_R6_authorization) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 218, in test_R6_authorization
+    result=self.resume('READY')
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 2 != 0
+
+usage: vmax.py [-h] [--skills-dir SKILLS_DIR] [--apply] [--confirm-contact]
+               [--output OUTPUT] [--reveal] [--slug SLUG]
+               [--mode {quick,deep,auto}]
+               [--platform {auto,generic,vmax-chinese-teaching,chatgpt,chatgpt-work,codex,gemini,antigravity,claude}]
+               [--strict] [--allow-custom NAME=SHA256]
+               [--require-version NAME=VERSION] [--retest] [--json]
+               {unlock,check,install,find,stats,learn,health,route,list,add,export,receive,dashboard,weekly,draft,restore,score,index,search,profile,conflicts,sync,panel,rank,journal,workflows,portrait,recommend,flow,retro,use,plan,done,resume,graph,maintain,discover,doctor,interview,recall,backup,recover}
+               project [keyword]
+vmax.py: error: unrecognized arguments: --checkpoint cp.json
+
+test_R7_new (__main__.Lab.test_R7_new) Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 233, in test_R7_new
+    self.resume('NEW')
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\benchmark_1_2.py", line 157, in resume
+    self.assertEqual(rc,0 if status in ('COMPLETE','REPAIR','READY','NEW') else 1)
+AssertionError: 2 != 0

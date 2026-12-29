@@ -1,0 +1,16 @@
+[
+  {
+    "branch": "agent/gemini-strict-source-analysis",
+    "tip": "1e0ef6bc116a25925581eaba95872842fc7f0b11",
+    "equivalent": "6add472869e125b300382b22da555e5c994ed4fb",
+    "patch_id": "4cc6fad1331b2c41031ad79f6ff6fb7c0a937513",
+    "left_right_vs_cc83883": "253\t1"
+  },
+  {
+    "branch": "fix/gemini-offline-90",
+    "tip": "ff092617646ad9bfbad171e17542be4cd59d91e3",
+    "equivalent": "2d00d3f8d823c55bfb6db2d8ded0069cba79c75a",
+    "patch_id": "464379b217cc1af3655baa7fac36e564bc6daf31",
+    "left_right_vs_cc83883": "43\t1"
+  }
+]
