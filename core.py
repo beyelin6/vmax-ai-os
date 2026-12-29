@@ -174,6 +174,20 @@ def health(target,source,strict=False):
                 print('重複',key,seen[key,v],folder)
                 issues+=1
             seen[key,v]=folder
+        src_skill=source/folder.name/'SKILL.md' if source else None
+        if src_skill and src_skill.is_file():
+            actual=f.read_bytes().replace(b'\r\n',b'\n')
+            expected=src_skill.read_bytes().replace(b'\r\n',b'\n')
+            if actual!=expected:
+                bdir=source.parent/'baseline'/folder.name
+                baselines=list(bdir.glob('*.txt')) if bdir.is_dir() else []
+                if any(actual==b.read_bytes().replace(b'\r\n',b'\n') for b in baselines):
+                    print('版本不符',folder.name)
+                    issues+=1
+                else:
+                    print('合法客製',folder.name)
+        else:
+            print('版本未知',folder.name)
         print('已掃描',folder.name)
     if strict and issues:
         raise SystemExit(1)

@@ -6,9 +6,9 @@ import re
 # points and the bundled workflow skills must be discoverable before use.
 OPTIONAL = {'助手', 'vmax-social-teaching', 'parents-day-architect', 'high-school-review-notes',
             'vmax-design', 'vmax-social-slides', 'bee-slide-layout', 'compress-teaching-pdf'}
-NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿)\s*(?:再|重新)?(?:製作|重製|產出|建立)')
+NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿)\s*(?:再|重新)?(?:製作|重製|產出|建立|設計|修改|更動|改寫)')
 AUDIT_ONLY_CLAUSE = re.compile(r'只(?:要|需)?(?:檢查|審查|校對|驗收|審核)|不重製')
-CREATE = re.compile('製作|重製|產出|建立|設計')
+CREATE = re.compile('製作|重製|產出|建立|設計|修改|更動|改寫')
 
 PLATFORM_ENTRIES = {
     'antigravity': 'vmax-teaching-skills-antigravity',
@@ -144,29 +144,56 @@ def show(a, skills, target=None, source=None):
 
     missing_required = []
     missing_optional = []
+    version_mismatches = []
     verification = {}
+    strict = getattr(a, 'strict', False)
     for n in names:
         if n == '助手':
             continue
         skill_file = (target / n / 'SKILL.md') if target else None
         exists = bool(skill_file and skill_file.is_file())
-        loaded = n in skills
+        discovered = n in skills
         version_ok = None
+        version_state = 'unknown'
         if exists and source and (source / n / 'SKILL.md').is_file():
-            version_ok = skill_file.read_bytes().replace(b'\r\n', b'\n') == (source / n / 'SKILL.md').read_bytes().replace(b'\r\n', b'\n')
+            actual = skill_file.read_bytes().replace(b'\r\n', b'\n')
+            expected = (source / n / 'SKILL.md').read_bytes().replace(b'\r\n', b'\n')
+            if actual == expected:
+                version_ok = True
+                version_state = 'match'
+            else:
+                baselines = list((source.parent / 'baseline' / n).glob('*.txt')) if (source.parent / 'baseline' / n).is_dir() else []
+                if any(actual == b.read_bytes().replace(b'\r\n', b'\n') for b in baselines):
+                    version_ok = False
+                    version_state = 'mismatch'
+                    if n not in OPTIONAL:
+                        version_mismatches.append(n)
+                else:
+                    version_ok = None
+                    version_state = 'custom'
         verification[n] = {
+            'discovered': discovered,
             'exists': exists,
             'version_ok': version_ok,
-            'loaded': loaded,
+            'version_state': version_state,
+            'loaded': False,
             'executed': False,
         }
-        if not loaded:
+        if not discovered:
             if n in OPTIONAL:
                 missing_optional.append(n)
             else:
                 missing_required.append(n)
 
-    status = 'AMBIGUOUS_ENTRY' if ambiguous else ('MISSING_REQUIRED' if missing_required else 'OK')
+    if ambiguous:
+        status = 'AMBIGUOUS_ENTRY'
+    elif missing_required:
+        status = 'MISSING_REQUIRED'
+    elif strict and version_mismatches:
+        status = 'VERSION_MISMATCH'
+    else:
+        status = 'OK'
+
     if use_json:
         print(json.dumps({
             'status': status,
@@ -174,6 +201,7 @@ def show(a, skills, target=None, source=None):
             'skills': names,
             'missing': missing_required,
             'missing_optional': missing_optional,
+            'version_mismatches': version_mismatches,
             'ambiguous': ambiguous,
             'verification': verification,
         }, ensure_ascii=False))
@@ -184,8 +212,13 @@ def show(a, skills, target=None, source=None):
             print('存在多個國語教學入口，存在歧義，請指定 --platform：', ', '.join(ambiguous))
         for n in missing_required + missing_optional:
             print('未偵測到', n, '請核對目錄或提供技能原文')
+        if strict:
+            for n in version_mismatches:
+                print('版本不符', n, '請升級至現行版本')
 
     if ambiguous:
         raise SystemExit(2)
     if missing_required:
         raise SystemExit(1)
+    if strict and version_mismatches:
+        raise SystemExit(3)
