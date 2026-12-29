@@ -203,7 +203,7 @@ with tempfile.TemporaryDirectory() as d:
     assert '製作國語教材' in run('plan','YES｜檢查國語簡報，請製作修正版')
     mixed=run('plan','MIX｜不要製作簡報，請製作學習單')
     assert '製作講義與答案' in mixed and '製作簡報' not in mixed.split('更新日')[-1]
-    assert '未偵測到 vmax-teaching-skills-chatgpt-work' in run('route','接續上次國語簡報',fail=True)
+    assert '未偵測到 vmax-teaching-skills' in run('route','接續上次國語簡報',fail=True)
     assert '未偵測到 vmax-education-document-design' in run('route','請美化親師手冊',fail=True)
     assert 'vmax-design' in run('route','品牌設計')
     assert 'vmax-social-slides' not in run('plan','A01｜只檢查地理簡報')

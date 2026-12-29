@@ -24,6 +24,9 @@ parser.add_argument('--reveal',action='store_true',help='顯示查詢中的敏�
 parser.add_argument('--slug',help='草稿英文短名，例如 map-legend')
 parser.add_argument('--mode',choices=['quick','deep','auto'],default='auto')
 parser.add_argument('--retest',action='store_true',help='確認 learn 追加同任務的新結果')
+parser.add_argument('--platform',help='指定平台入口（如 antigravity, codex, gemini, claude, chatgpt-work）')
+parser.add_argument('--json',action='store_true',help='以 JSON 輸出結構化檢查或路由結果')
+parser.add_argument('--strict',action='store_true',help='嚴格模式：發現缺件或衝突時以非零狀態碼結束')
 args = parser.parse_args()
 if args.slug is not None and args.action!='draft':
     parser.error('--slug 僅供 draft 使用')
@@ -118,7 +121,7 @@ with core.memory_access(root,args):
         import insights
         insights.run(root,args,source)
     elif args.action=='health':
-        core.health(args.skills_dir or root/'.agents'/'skills',source)
+        core.health(args.skills_dir or root/'.agents'/'skills',source,strict=args.strict)
         update()
     elif args.action in ('list','add','export','receive'):
         core.ledger(root,args)

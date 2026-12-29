@@ -4,12 +4,15 @@ from pathlib import Path
 from html import escape
 import core
 
-def steps(goal):
+def steps(goal,skills=None,platform=None):
     result=[('確認目標、年級與來源','vmax-router')]
     from routing import production,audit_only
     if audit_only(goal):
         return [dict(task=t,skill=s,proof='') for t,s in result+[('只檢查指定內容','vmax-review')]]
-    result.extend(production(goal) or [('整理內容與出處','助手')])
+    resolved=[]
+    for t,s in production(goal,skills=skills,platform=platform) or [('整理內容與出處','助手')]:
+        resolved.append((t,s[1][0] if isinstance(s,tuple) and s[0]=='AMBIGUOUS' else s))
+    result.extend(resolved)
     result.extend([('檢查內容及交付檔案','vmax-review'),('整理交接與改善建議','vmax-evolve')])
     return [dict(task=t,skill=s,proof='') for t,s in result]
 
@@ -68,7 +71,9 @@ def run(root,a):
         refs=parts[2].split(',') if len(parts)==3 else []
         if any(k not in records or not records[k][1] for k in refs):
             raise SystemExit('引用不存在或過期')
-        p=dict(goal=parts[1],steps=steps(parts[1]),refs=refs)
+        import support
+        installed={n:(d,b) for n,d,b in support.inventory(target)} if target.is_dir() else {}
+        p=dict(goal=parts[1],steps=steps(parts[1],skills=installed,platform=getattr(a,'platform',None)),refs=refs)
     else:
         if not path.is_file():
             raise SystemExit('找不到專案')
