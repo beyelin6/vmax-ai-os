@@ -18,11 +18,13 @@ class Ambiguous(Exception):
 
 
 def entry_for(skills, platform):
-    entries = [n for n in [ENTRY]+[ENTRY+'-'+p for p in PLATFORMS] if n in skills]
+    entries = [n for n in [ENTRY,'vmax-chinese-teaching']+[ENTRY+'-'+p for p in PLATFORMS] if n in skills]
     if platform == 'auto':
         if len(entries)>1:
             raise Ambiguous(entries)
         return entries[0] if entries else ENTRY
+    if platform=='vmax-chinese-teaching':
+        return platform
     if platform=='generic':
         return ENTRY
     name=ENTRY+'-'+('chatgpt-work' if platform=='chatgpt' else platform)
@@ -121,15 +123,17 @@ def select(query,mode,skills,platform='auto'):
                 break
     return ('深度' if mode=='deep' else '快速'),list(dict.fromkeys(names or ['vmax-router']))
 
-def show(a,skills,receipts,conflicts):
+def show(a,skills,receipts,conflicts,target,source):
     try:
         mode,names=select(a.keyword,a.mode,skills,a.platform)
     except Ambiguous as exc:
         choices=exc.args[0]
         if a.strict:
-            print(json.dumps(dict(status='AMBIGUOUS',candidates=choices,missing=[],exit=3)))
+            print(json.dumps(dict(status='AMBIGUOUS_ENTRY' if a.json else 'AMBIGUOUS',
+                                  candidates=choices,ambiguous=choices,skills=[],missing=[],
+                                  missing_optional=[],verification={},exit=3)))
         else:
-            print('教學入口不明確，請指定 --platform',*choices)
+            print('教學入口有歧義，請指定 --platform',*choices)
         raise SystemExit(3)
     if a.strict:
         required=dict(x.split('=',1) for x in a.require_version)
@@ -156,6 +160,22 @@ def show(a,skills,receipts,conflicts):
             status,code='VERSION_MISMATCH',4
         else:
             status,code='READY',0
+        if a.json:
+            verification={}
+            for name,item in evidence.items():
+                local=target/name/'SKILL.md'
+                bundled=source/name/'SKILL.md'
+                match=item['version_match']
+                if item['present'] and match is None and bundled.is_file():
+                    match=local.read_bytes().replace(b'\r\n',b'\n')==bundled.read_bytes().replace(b'\r\n',b'\n')
+                verification[name]=dict(exists=local.is_file(),version_ok=match,
+                                        loaded=item['loaded'],executed=False)
+            print(json.dumps(dict(status={'READY':'OK','MISSING':'MISSING_REQUIRED'}.get(status,status),
+                                  mode=mode,skills=names,missing=missing,ambiguous=[],exit=code,
+                                  missing_optional=[n for n,v in evidence.items() if not v['loaded'] and n in OPTIONAL],
+                                  verification=verification,evidence=evidence,conflicts=conflicts,
+                                  mismatches=mismatches),ensure_ascii=False))
+            raise SystemExit(code)
         print(json.dumps(dict(status=status,exit=code,skills=names,missing=missing,
                               mismatches=mismatches,conflicts=conflicts,evidence=evidence),ensure_ascii=False))
         raise SystemExit(code)

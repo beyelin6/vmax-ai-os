@@ -142,8 +142,9 @@ def open_output(filename,root=None):
     path.parent.mkdir(parents=True,exist_ok=True)
     return path.open('x',encoding='utf8')
 
-def health(target,source):
+def health(target,source,strict=False):
     seen={}
+    issues=0
     if not target.is_dir():
         raise SystemExit('找不到技能目錄')
     for folder in sorted(target.iterdir()):
@@ -155,6 +156,7 @@ def health(target,source):
             continue
         if not f.is_file():
             print('缺件',f)
+            issues+=1
             continue
         text=f.read_text(encoding='utf-8-sig',errors='replace')
         header=text.split('---',2)
@@ -163,13 +165,18 @@ def health(target,source):
             v=fields.get(key,'').strip()
             if not v:
                 print('缺欄',key,f)
+                issues+=1
                 continue
             if key=='name' and v!=folder.name:
                 print('名稱不符',folder,v)
+                issues+=1
             if (key,v) in seen:
                 print('重複',key,seen[key,v],folder)
+                issues+=1
             seen[key,v]=folder
         print('已掃描',folder.name)
+    if strict and issues:
+        raise SystemExit(1)
 
 def parse(line):
     cols=line.split('｜')

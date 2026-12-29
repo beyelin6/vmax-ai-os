@@ -99,7 +99,7 @@ def run(root,a,source):
     skills={n:(d,b) for n,d,b in inventory(target,receipts if a.strict else None,conflicts)}
     if a.action=='route':
         import routing
-        return routing.show(a,skills,receipts,conflicts)
+        return routing.show(a,skills,receipts,conflicts,target,source)
     print('技能目錄',target,'可辨識',len(skills))
     if a.action=='discover':
         for n,(d,_) in skills.items():

@@ -10,7 +10,7 @@ def steps(goal,skills,platform):
     try:
         review,actions=intent(goal,skills,platform)
     except Ambiguous as exc:
-        print('教學入口不明確，請指定 --platform',*exc.args[0])
+        print('教學入口有歧義，請指定 --platform',*exc.args[0])
         raise SystemExit(3)
     if review:
         result.append(('只檢查指定內容（'+'，'.join(review)+'）','vmax-review'))

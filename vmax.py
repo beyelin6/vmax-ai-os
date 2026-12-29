@@ -1,6 +1,6 @@
 import core
 """VMAX 1.9.2 — offline project tools."""
-import argparse,os
+import argparse,os,re
 import sys
 
 for stream in (sys.stdout,sys.stderr):
@@ -23,17 +23,28 @@ parser.add_argument('--output')
 parser.add_argument('--reveal',action='store_true',help='顯示查詢中的敏感原文')
 parser.add_argument('--slug',help='草稿英文短名，例如 map-legend')
 parser.add_argument('--mode',choices=['quick','deep','auto'],default='auto')
-parser.add_argument('--platform',default=os.environ.get('VMAX_PLATFORM') or 'auto',
-                    choices=['auto','generic','chatgpt','chatgpt-work','codex','gemini','antigravity','claude'])
+def platform_name(value):
+    name=value.strip().lower()
+    if name=='vmax-teaching-skills':
+        return 'generic'
+    return name.removeprefix('vmax-teaching-skills-')
+
+parser.add_argument('--platform',type=platform_name,default=os.environ.get('VMAX_PLATFORM') or 'auto',
+                    choices=['auto','generic','vmax-chinese-teaching','chatgpt','chatgpt-work','codex','gemini','antigravity','claude'])
 parser.add_argument('--strict',action='store_true',help='route 輸出 JSON 與必要技能驗證結果')
 parser.add_argument('--require-version',action='append',default=[],metavar='NAME=VERSION')
 parser.add_argument('--retest',action='store_true',help='確認 learn 追加同任務的新結果')
+parser.add_argument('--json',action='store_true',help='以 JSON 輸出結構化檢查或路由結果')
 args = parser.parse_args()
-if args.strict and args.action!='route':
-    parser.error('--strict 僅供 route 使用')
-if args.require_version and not args.strict:
+if args.strict and args.action not in ('route','health'):
+    parser.error('--strict 僅供 route 或 health 使用')
+if args.json and args.action!='route':
+    parser.error('--json 僅供 route 使用')
+if args.json:
+    args.strict=True
+if args.require_version and (not args.strict or args.action!='route'):
     parser.error('--require-version 需要 --strict')
-if any(not x.partition('=')[0] or not x.partition('=')[2] for x in args.require_version):
+if any(not re.fullmatch(r'[a-z0-9-]+=[^=]+',x) for x in args.require_version):
     parser.error('版本格式 NAME=VERSION')
 if args.slug is not None and args.action!='draft':
     parser.error('--slug 僅供 draft 使用')
@@ -128,7 +139,7 @@ with core.memory_access(root,args):
         import insights
         insights.run(root,args,source)
     elif args.action=='health':
-        core.health(args.skills_dir or root/'.agents'/'skills',source)
+        core.health(args.skills_dir or root/'.agents'/'skills',source,strict=args.strict)
         update()
     elif args.action in ('list','add','export','receive'):
         core.ledger(root,args)
