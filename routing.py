@@ -9,8 +9,12 @@ ENTRY = 'vmax-teaching-skills'
 PLATFORMS = ('chatgpt-work','gemini','codex','antigravity','claude')
 AUDIT = re.compile('檢查|審查|校對|驗收|審核|品管')
 CREATE = re.compile('製作|重製|產出|建立|設計|美編|美化|排版|重排|另做|加做|做一份')
-NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿|不)\s*(?:再|重新)?(?:'+CREATE.pattern+'|做)')
+NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿|不)\s*(?:再|重新)?(?:'+CREATE.pattern+'|做|修改|改動|更改|覆寫)')
 CLAUSE = re.compile(r'[，。！？,!?；;\n]|但是|但|改為|改成|同時|並且|並(?=請?製作)')
+
+
+class NoAuthorization(Exception):
+    pass
 
 
 class Ambiguous(Exception):
@@ -48,6 +52,8 @@ def intent(goal,skills,platform):
     if not review and not NO_CREATE.search(goal):
         work=goal
     elif not make:
+        if not review:
+            raise NoAuthorization
         return review,[]
     else:
         work='，'.join(make)
@@ -123,9 +129,48 @@ def select(query,mode,skills,platform='auto'):
                 break
     return ('深度' if mode=='deep' else '快速'),list(dict.fromkeys(names or ['vmax-router']))
 
+def verify_skill(name, receipt, target, source, expected, approved):
+    """Classify the exact bytes read by inventory; never infer model execution."""
+    from hashlib import sha256
+    local=target/name/'SKILL.md'
+    item=dict(receipt or dict(present=False,discovered=False,exists=local.is_file(),
+                              loaded=False,executed=False,execution=None,version=None,sha256=None))
+    state='UNKNOWN'
+    bundled=source/name/'SKILL.md'
+    if item['loaded']:
+        if approved and item['sha256']!=approved.lower():
+            state='MISMATCH'
+        elif expected and not item['version']:
+            state='UNKNOWN'
+        elif expected and item['version']!=expected:
+            state='MISMATCH'
+        elif approved:
+            state='APPROVED_CUSTOM'
+        elif bundled.is_file():
+            # Compare a normalized digest of the same snapshot, not a second local read.
+            def matches(path):
+                return sha256(path.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==item['normalized_sha256']
+            if matches(bundled):
+                state='BUNDLED'
+            elif any(matches(path) for path in (source.parent/'baseline'/name).glob('*.txt')):
+                state='MISMATCH'
+        elif expected:
+            state='MATCH'
+    ok=None if state=='UNKNOWN' else state!='MISMATCH'
+    item.update(version_status=state,version_ok=ok,version_match=ok,
+                expected_version=expected,requires_verification=bool(expected or approved or bundled.is_file()))
+    return item
+
+
 def show(a,skills,receipts,conflicts,target,source):
     try:
         mode,names=select(a.keyword,a.mode,skills,a.platform)
+    except NoAuthorization:
+        if a.strict:
+            print(json.dumps(dict(status='NO_AUTHORIZED_ACTION',skills=[],missing=[],exit=6)))
+        else:
+            print('未授權任何操作')
+        raise SystemExit(6)
     except Ambiguous as exc:
         choices=exc.args[0]
         if a.strict:
@@ -137,47 +182,36 @@ def show(a,skills,receipts,conflicts,target,source):
         raise SystemExit(3)
     if a.strict:
         required=dict(x.split('=',1) for x in a.require_version)
+        approved=dict(x.split('=',1) for x in a.allow_custom)
         evidence={}
-        missing=[]
-        mismatches=[]
-        for name in dict.fromkeys(names+list(required)):
-            if name=='助手' and name not in required:
+        missing,optional,mismatches,unknown=[],[],[],[]
+        for name in dict.fromkeys(names+list(required)+list(approved)):
+            pinned=name in required or name in approved
+            if name=='助手' and not pinned:
                 continue
-            item=receipts.get(name,dict(present=False,loaded=False,version=None,sha256=None,execution=None))
-            expected=required.get(name)
-            item['version_match']=None if expected is None else item['version']==expected
+            item=verify_skill(name,receipts.get(name),target,source,required.get(name),approved.get(name))
             evidence[name]=item
             if not item['loaded']:
-                if name not in OPTIONAL or expected is not None:
-                    missing.append(name)
-            elif item['version_match'] is False:
+                (optional if name in OPTIONAL and not pinned else missing).append(name)
+            elif item['version_ok'] is False:
                 mismatches.append(name)
+            elif item['version_ok'] is None and item['requires_verification']:
+                unknown.append(name)
         if missing:
             status,code='MISSING',1
         elif any(n in evidence for n in conflicts.values()):
             status,code='CONFLICT',5
         elif mismatches:
             status,code='VERSION_MISMATCH',4
+        elif unknown:
+            status,code='VERSION_UNKNOWN',7
         else:
             status,code='READY',0
         if a.json:
-            verification={}
-            for name,item in evidence.items():
-                local=target/name/'SKILL.md'
-                bundled=source/name/'SKILL.md'
-                match=item['version_match']
-                if item['present'] and match is None and bundled.is_file():
-                    match=local.read_bytes().replace(b'\r\n',b'\n')==bundled.read_bytes().replace(b'\r\n',b'\n')
-                verification[name]=dict(exists=local.is_file(),version_ok=match,
-                                        loaded=item['loaded'],executed=False)
-            print(json.dumps(dict(status={'READY':'OK','MISSING':'MISSING_REQUIRED'}.get(status,status),
-                                  mode=mode,skills=names,missing=missing,ambiguous=[],exit=code,
-                                  missing_optional=[n for n,v in evidence.items() if not v['loaded'] and n in OPTIONAL],
-                                  verification=verification,evidence=evidence,conflicts=conflicts,
-                                  mismatches=mismatches),ensure_ascii=False))
-            raise SystemExit(code)
-        print(json.dumps(dict(status=status,exit=code,skills=names,missing=missing,
-                              mismatches=mismatches,conflicts=conflicts,evidence=evidence),ensure_ascii=False))
+            status={'READY':'OK','MISSING':'MISSING_REQUIRED'}.get(status,status)
+        print(json.dumps(dict(status=status,mode=mode,skills=names,missing=missing,ambiguous=[],
+                              exit=code,missing_optional=optional,verification=evidence,evidence=evidence,
+                              conflicts=conflicts,mismatches=mismatches,unknown=unknown),ensure_ascii=False))
         raise SystemExit(code)
     if mode=='訪談' and names[0] in skills:
         print(names[0])

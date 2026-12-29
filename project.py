@@ -6,9 +6,12 @@ import core
 
 def steps(goal,skills,platform):
     result=[('確認目標、年級與來源','vmax-router')]
-    from routing import intent,Ambiguous
+    from routing import intent,Ambiguous,NoAuthorization
     try:
         review,actions=intent(goal,skills,platform)
+    except NoAuthorization:
+        print('未授權任何操作')
+        raise SystemExit(6)
     except Ambiguous as exc:
         print('教學入口有歧義，請指定 --platform',*exc.args[0])
         raise SystemExit(3)
