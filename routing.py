@@ -1,29 +1,63 @@
 """Offline suggestions. No skill execution."""
-import re
+import json,re
 
 # External production helpers can fall back to the assistant. Course entry
 # points and the bundled workflow skills must be discoverable before use.
 OPTIONAL = {'助手', 'vmax-social-teaching', 'parents-day-architect', 'high-school-review-notes',
             'vmax-design', 'vmax-social-slides', 'bee-slide-layout', 'compress-teaching-pdf'}
-NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿)\s*(?:再|重新)?(?:製作|重製|產出|建立)')
-CREATE = re.compile('製作|重製|產出|建立|設計')
+ENTRY = 'vmax-teaching-skills'
+PLATFORMS = ('chatgpt-work','gemini','codex','antigravity','claude')
+AUDIT = re.compile('檢查|審查|校對|驗收|審核|品管')
+CREATE = re.compile('製作|重製|產出|建立|設計|美編|美化|排版|重排|另做|加做|做一份')
+NO_CREATE = re.compile(r'(?:不要|不用|不必|不需(?:要)?|無需|無須|請勿|禁止|勿|不)\s*(?:再|重新)?(?:'+CREATE.pattern+'|做)')
+CLAUSE = re.compile(r'[，。！？,!?；;\n]|但是|但|改為|改成|同時|並且|並(?=請?製作)')
 
-def allowed_work(goal):
-    if not NO_CREATE.search(goal):
-        return goal
-    # A prohibition must not erase a separately requested deliverable.
-    clauses = re.split(r'[，。！？,!?；;\n]|但是|但|改為|改成',goal)
-    return '，'.join(c for c in clauses if CREATE.search(c) and not NO_CREATE.search(c))
 
-def audit_only(goal):
-    if NO_CREATE.search(goal):
-        return not allowed_work(goal)
-    return bool(re.search('只(?:要|需)?(?:檢查|審查|校對|驗收|審核)|不重製',goal))
+class Ambiguous(Exception):
+    pass
 
-def production(goal):
-    if audit_only(goal):
-        return []
-    goal=allowed_work(goal)
+
+def entry_for(skills, platform):
+    entries = [n for n in [ENTRY]+[ENTRY+'-'+p for p in PLATFORMS] if n in skills]
+    if platform == 'auto':
+        if len(entries)>1:
+            raise Ambiguous(entries)
+        return entries[0] if entries else ENTRY
+    if platform=='generic':
+        return ENTRY
+    name=ENTRY+'-'+('chatgpt-work' if platform=='chatgpt' else platform)
+    # Full Codex sync installs the repository front door, without a launcher.
+    if platform=='codex' and name not in skills and ENTRY in skills:
+        return ENTRY
+    return name
+
+
+def intent(goal,skills,platform):
+    """Return explicitly reviewed objects and authorized production steps."""
+    review=[]
+    make=[]
+    for clause in CLAUSE.split(goal):
+        if AUDIT.search(clause):
+            review.append(clause.strip())
+        if NO_CREATE.search(clause):
+            continue
+        if CREATE.search(clause):
+            make.append(clause)
+    if not review and not NO_CREATE.search(goal):
+        work=goal
+    elif not make:
+        return review,[]
+    else:
+        work='，'.join(make)
+        # A revision without an object inherits the reviewed object.
+        if '修正版' in work and not re.search('簡報|學習單|講義|海報',work):
+            work+='，'+'，'.join(review)
+        if '高中' in goal and '學習單' in work and '國小' not in work:
+            work='高中'+work
+    return review,production(work,skills,platform)
+
+
+def production(goal,skills,platform):
     def has(pattern):
         return re.search(pattern,goal,re.I)
     if has('親師手冊|班級手冊') and has('美化|美編|重排|排版'):
@@ -31,7 +65,7 @@ def production(goal):
     social=has('社會|歷史|地理|公民')
     actions=[]
     if has('國語'):
-        actions.append(('製作國語教材','vmax-teaching-skills-chatgpt-work'))
+        actions.append(('製作國語教材',entry_for(skills,platform)))
     elif social:
         actions.append(('整理內容與出處','vmax-social-teaching'))
     if has('家長日'):
@@ -46,7 +80,7 @@ def production(goal):
         actions.append(('壓縮並核對檔案','compress-teaching-pdf'))
     return actions
 
-def select(query,mode,skills):
+def select(query,mode,skills,platform='auto'):
     def has(pattern):
         return re.search(pattern,query,re.I)
     interview = r'(?:grill|訪談|挑戰假設|找盲點)'
@@ -59,14 +93,16 @@ def select(query,mode,skills):
             requested = not re.search(opt_out,clause[:match.start()])
     if requested:
         return '訪談',['vmax-grill']
-    only=audit_only(query)
-    audit=has('檢查|審查|校對|驗收|審核|品管')
-    actions=[] if only or (audit and not CREATE.search(allowed_work(query))) else production(query)
+    review,actions=intent(query,skills,platform)
+    audit=bool(review)
+    only=not actions and (audit or NO_CREATE.search(query))
     if mode=='auto':
         mode='deep' if has('深度|專案|接續') or (len(actions)>1 and not has('快速')) else 'quick'
     names=[]
     if mode=='deep' and actions or has('專案|接續|繼續|關聯圖|維護|任務規劃'):
         names.append('vmax-project')
+    if audit and actions:
+        names.append('vmax-review')
     names.extend(n for _,n in actions)
     explicit=[n for n in re.findall(r'[a-z0-9]+(?:-[a-z0-9]+)+',query)
               if n in skills and n not in ('vmax-router','vmax-grill')]
@@ -85,8 +121,44 @@ def select(query,mode,skills):
                 break
     return ('深度' if mode=='deep' else '快速'),list(dict.fromkeys(names or ['vmax-router']))
 
-def show(a,skills):
-    mode,names=select(a.keyword,a.mode,skills)
+def show(a,skills,receipts,conflicts):
+    try:
+        mode,names=select(a.keyword,a.mode,skills,a.platform)
+    except Ambiguous as exc:
+        choices=exc.args[0]
+        if a.strict:
+            print(json.dumps(dict(status='AMBIGUOUS',candidates=choices,missing=[],exit=3)))
+        else:
+            print('教學入口不明確，請指定 --platform',*choices)
+        raise SystemExit(3)
+    if a.strict:
+        required=dict(x.split('=',1) for x in a.require_version)
+        evidence={}
+        missing=[]
+        mismatches=[]
+        for name in dict.fromkeys(names+list(required)):
+            if name=='助手' and name not in required:
+                continue
+            item=receipts.get(name,dict(present=False,loaded=False,version=None,sha256=None,execution=None))
+            expected=required.get(name)
+            item['version_match']=None if expected is None else item['version']==expected
+            evidence[name]=item
+            if not item['loaded']:
+                if name not in OPTIONAL or expected is not None:
+                    missing.append(name)
+            elif item['version_match'] is False:
+                mismatches.append(name)
+        if missing:
+            status,code='MISSING',1
+        elif any(n in evidence for n in conflicts.values()):
+            status,code='CONFLICT',5
+        elif mismatches:
+            status,code='VERSION_MISMATCH',4
+        else:
+            status,code='READY',0
+        print(json.dumps(dict(status=status,exit=code,skills=names,missing=missing,
+                              mismatches=mismatches,conflicts=conflicts,evidence=evidence),ensure_ascii=False))
+        raise SystemExit(code)
     if mode=='訪談' and names[0] in skills:
         print(names[0])
         return

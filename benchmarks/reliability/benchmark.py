@@ -76,7 +76,7 @@ class Lab(unittest.TestCase):
     def cli(self, action, query, *flags):
         r = subprocess.run([sys.executable, str(OS / "vmax.py"), action, str(self.root),
                             query, "--skills-dir", str(self.skills), *flags],
-                           env=dict(os.environ, PYTHONUTF8="1"), cwd=OS, timeout=30,
+                           env=dict(os.environ, PYTHONUTF8="1", VMAX_PLATFORM="chatgpt"), cwd=OS, timeout=30,
                            capture_output=True, encoding="utf-8")
         output = (r.stdout + r.stderr).strip().replace(str(self.root), "<tmp>")
         self.log.append(dict(action=action, query=query, exit=r.returncode, output=output))

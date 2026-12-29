@@ -1,6 +1,6 @@
 import core
 """VMAX 1.9.2 — offline project tools."""
-import argparse
+import argparse,os
 import sys
 
 for stream in (sys.stdout,sys.stderr):
@@ -23,8 +23,18 @@ parser.add_argument('--output')
 parser.add_argument('--reveal',action='store_true',help='顯示查詢中的敏感原文')
 parser.add_argument('--slug',help='草稿英文短名，例如 map-legend')
 parser.add_argument('--mode',choices=['quick','deep','auto'],default='auto')
+parser.add_argument('--platform',default=os.environ.get('VMAX_PLATFORM') or 'auto',
+                    choices=['auto','generic','chatgpt','chatgpt-work','codex','gemini','antigravity','claude'])
+parser.add_argument('--strict',action='store_true',help='route 輸出 JSON 與必要技能驗證結果')
+parser.add_argument('--require-version',action='append',default=[],metavar='NAME=VERSION')
 parser.add_argument('--retest',action='store_true',help='確認 learn 追加同任務的新結果')
 args = parser.parse_args()
+if args.strict and args.action!='route':
+    parser.error('--strict 僅供 route 使用')
+if args.require_version and not args.strict:
+    parser.error('--require-version 需要 --strict')
+if any(not x.partition('=')[0] or not x.partition('=')[2] for x in args.require_version):
+    parser.error('版本格式 NAME=VERSION')
 if args.slug is not None and args.action!='draft':
     parser.error('--slug 僅供 draft 使用')
 if args.retest and args.action!='learn':

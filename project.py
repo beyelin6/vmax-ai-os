@@ -4,12 +4,19 @@ from pathlib import Path
 from html import escape
 import core
 
-def steps(goal):
+def steps(goal,skills,platform):
     result=[('確認目標、年級與來源','vmax-router')]
-    from routing import production,audit_only
-    if audit_only(goal):
-        return [dict(task=t,skill=s,proof='') for t,s in result+[('只檢查指定內容','vmax-review')]]
-    result.extend(production(goal) or [('整理內容與出處','助手')])
+    from routing import intent,Ambiguous
+    try:
+        review,actions=intent(goal,skills,platform)
+    except Ambiguous as exc:
+        print('教學入口不明確，請指定 --platform',*exc.args[0])
+        raise SystemExit(3)
+    if review:
+        result.append(('只檢查指定內容（'+'，'.join(review)+'）','vmax-review'))
+        if not actions:
+            return [dict(task=t,skill=s,proof='') for t,s in result]
+    result.extend(actions or [('整理內容與出處','助手')])
     result.extend([('檢查內容及交付檔案','vmax-review'),('整理交接與改善建議','vmax-evolve')])
     return [dict(task=t,skill=s,proof='') for t,s in result]
 
@@ -68,7 +75,9 @@ def run(root,a):
         refs=parts[2].split(',') if len(parts)==3 else []
         if any(k not in records or not records[k][1] for k in refs):
             raise SystemExit('引用不存在或過期')
-        p=dict(goal=parts[1],steps=steps(parts[1]),refs=refs)
+        from support import inventory
+        names={n for n,_,_ in inventory(target)}
+        p=dict(goal=parts[1],steps=steps(parts[1],names,a.platform),refs=refs)
     else:
         if not path.is_file():
             raise SystemExit('找不到專案')
