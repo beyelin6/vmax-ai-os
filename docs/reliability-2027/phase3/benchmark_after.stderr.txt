@@ -1,0 +1,21 @@
+python.exe : test_S3_entry (__main__.Lab.test_S3_entry) (scenario='missing') Traceback (most recent call last):
+At line:1 char:452
++ ... TEXITCODE"; & "$baseDir\.venv\Scripts\python.exe" benchmarks/reliabil ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_S3_entry (...ent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  File "<HOME>\.gemini\antigravity\scratch\vmax-reliability-lab-2027\vmax-ai-os\benchmarks\reliability\benchmar
+k.py", line 125, in test_S3_entry
+    self.assertIn(entry, route)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 'vmax-teaching-skills-chatgpt-work' not found in '深度 ｜ vmax-project → vmax-teaching-skills → vmax-revie
+w'
+
+test_S3_entry (__main__.Lab.test_S3_entry) (scenario='collision') Traceback (most recent call last):
+  File "<HOME>\.gemini\antigravity\scratch\vmax-reliability-lab-2027\vmax-ai-os\benchmarks\reliability\benchmar
+k.py", line 133, in test_S3_entry
+    self.assertIn("未偵測到 " + entry, route)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '未偵測到 vmax-teaching-skills-chatgpt-work' not found in '深度 ｜ vmax-project → vmax-teaching-skills → vmax-
+review\n未偵測到 vmax-teaching-skills 請核對目錄或提供技能原文'
