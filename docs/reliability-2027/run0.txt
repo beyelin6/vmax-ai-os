@@ -1,0 +1,16 @@
+Windows-11-10.0.26300-SP0 Python 3.12.4 vmax-ai-os 24e9db38ea5b30598fbf5b28cc77c9445fb62ab5
+python test.py
+exit=0 elapsed=45.839s
+OK
+1.3 OK
+1.4 OK
+1.5 OK
+1.6 OK
+1.7 OK
+1.8 OK
+Symlink creation unavailable, testing simulated link
+1.8.1 OK
+1.9 OK
+1.9 retro to dashboard OK
+1.9.1 OK
+1.9.2 OK

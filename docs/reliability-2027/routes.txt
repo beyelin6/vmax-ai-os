@@ -1,0 +1,32 @@
+python vmax.py route . 請美化親師手冊 --skills-dir skills
+快速 ｜ vmax-router
+exit=0
+python vmax.py route . 請美化親師手冊 --skills-dir ../lab27-skills/skills
+快速 ｜ vmax-router
+未偵測到 vmax-router 請核對目錄或提供技能原文
+exit=0
+python vmax.py route . 只檢查學習單作答空間 --skills-dir skills
+快速 ｜ vmax-review
+exit=0
+python vmax.py route . 只檢查學習單作答空間 --skills-dir ../lab27-skills/skills
+快速 ｜ vmax-review
+未偵測到 vmax-review 請核對目錄或提供技能原文
+exit=0
+python vmax.py route . 接續上次國語視覺簡報 --skills-dir skills
+深度 ｜ vmax-project → vmax-teaching-skills-chatgpt-work → vmax-review
+未偵測到 vmax-teaching-skills-chatgpt-work 請核對目錄或提供技能原文
+exit=0
+python vmax.py route . 接續上次國語視覺簡報 --skills-dir ../lab27-skills/skills
+深度 ｜ vmax-project → vmax-teaching-skills-chatgpt-work → vmax-review
+未偵測到 vmax-project 請核對目錄或提供技能原文
+未偵測到 vmax-teaching-skills-chatgpt-work 請核對目錄或提供技能原文
+未偵測到 vmax-review 請核對目錄或提供技能原文
+exit=0
+python vmax.py route . 檢查試題並記住錯誤原因 --skills-dir skills
+快速 ｜ vmax-review → vmax-ledger
+exit=0
+python vmax.py route . 檢查試題並記住錯誤原因 --skills-dir ../lab27-skills/skills
+快速 ｜ vmax-review → vmax-ledger
+未偵測到 vmax-review 請核對目錄或提供技能原文
+未偵測到 vmax-ledger 請核對目錄或提供技能原文
+exit=0

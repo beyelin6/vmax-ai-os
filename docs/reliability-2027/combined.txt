@@ -1,0 +1,9 @@
+40
+請美化親師手冊 0 快速 ｜ vmax-router
+
+只檢查學習單作答空間 0 快速 ｜ vmax-review
+
+接續上次國語視覺簡報 0 深度 ｜ vmax-project → vmax-teaching-skills-chatgpt-work → vmax-review
+未偵測到 vmax-teaching-skills-chatgpt-work 請核對目錄或提供技能原文
+
+檢查試題並記住錯誤原因 0 快速 ｜ vmax-review → vmax-ledger
