@@ -32,6 +32,7 @@ def platform_name(value):
 parser.add_argument('--platform',type=platform_name,default=os.environ.get('VMAX_PLATFORM') or 'auto',
                     choices=['auto','generic','vmax-chinese-teaching','chatgpt','chatgpt-work','codex','gemini','antigravity','claude'])
 parser.add_argument('--strict',action='store_true',help='route 輸出 JSON 與必要技能驗證結果')
+parser.add_argument('--allow-custom',action='append',default=[],metavar='NAME=SHA256')
 parser.add_argument('--require-version',action='append',default=[],metavar='NAME=VERSION')
 parser.add_argument('--retest',action='store_true',help='確認 learn 追加同任務的新結果')
 parser.add_argument('--json',action='store_true',help='以 JSON 輸出結構化檢查或路由結果')
@@ -42,7 +43,12 @@ if args.json and args.action!='route':
     parser.error('--json 僅供 route 使用')
 if args.json:
     args.strict=True
-if args.require_version and (not args.strict or args.action!='route'):
+if any(not re.fullmatch(r'[a-z0-9-]+=[0-9a-fA-F]{64}',x) for x in args.allow_custom):
+    parser.error('客製版本格式 NAME=SHA256')
+for pins in (args.allow_custom,args.require_version):
+    if len({x.partition('=')[0] for x in pins})!=len(pins):
+        parser.error('同一技能不得重複指定版本條件')
+if (args.require_version or args.allow_custom) and (not args.strict or args.action!='route'):
     parser.error('--require-version 需要 --strict')
 if any(not re.fullmatch(r'[a-z0-9-]+=[^=]+',x) for x in args.require_version):
     parser.error('版本格式 NAME=VERSION')

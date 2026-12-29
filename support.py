@@ -24,9 +24,13 @@ def inventory(target, receipts=None, conflicts=None):
             if receipts is not None:
                 import hashlib
                 version=re.search(r'^(?:版本：|version:)[ \t]*([^\n]+)',text,re.M)
-                receipts[path.parent.name]=dict(present=True,loaded=bool(parts[2].strip()),
+                body=parts[2].strip().encode('utf8')
+                receipts[path.parent.name]=dict(present=True,discovered=True,exists=True,
+                    loaded=bool(body),executed=False,body_bytes=len(body),
+                    body_sha256=hashlib.sha256(body).hexdigest() if body else None,
                     version=version[1].strip().strip('"\'') if version else None,
-                    sha256=hashlib.sha256(raw).hexdigest(),execution=None)
+                    sha256=hashlib.sha256(raw).hexdigest(),execution=None,
+                    normalized_sha256=hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest())
             yield path.parent.name,meta['description'],parts[2]
         elif conflicts is not None:
             conflicts[path.parent.name]=meta.get('name','invalid')

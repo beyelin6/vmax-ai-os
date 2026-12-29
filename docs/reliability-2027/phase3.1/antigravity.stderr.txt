@@ -1,0 +1,14 @@
+test_concurrent_done_prevents_duplicate_step_completion (__main__.VMaxReliabilityRegressionTests.test_concurrent_done_prevents_duplicate_step_completion) ... ok
+test_done_rejects_student_pii_and_empty_proof (__main__.VMaxReliabilityRegressionTests.test_done_rejects_student_pii_and_empty_proof) ... ok
+test_live_write_guard_blocks_unlock (__main__.VMaxReliabilityRegressionTests.test_live_write_guard_blocks_unlock) ... ok
+test_routing_chinese_prefers_installed_platform_launcher (__main__.VMaxReliabilityRegressionTests.test_routing_chinese_prefers_installed_platform_launcher)
+Defect T04: routing.py hardcodes vmax-teaching-skills-chatgpt-work for 國語. ... ok
+test_routing_mixed_audit_and_production_not_dropped (__main__.VMaxReliabilityRegressionTests.test_routing_mixed_audit_and_production_not_dropped)
+Defect T05: audit_only() regex suppresses production() even when query asks to produce. ... ok
+test_stale_lock_recovery_and_unknown_lock_rejection (__main__.VMaxReliabilityRegressionTests.test_stale_lock_recovery_and_unknown_lock_rejection) ... ok
+test_sync_aborts_atomically_on_skill_rule_conflict (__main__.VMaxReliabilityRegressionTests.test_sync_aborts_atomically_on_skill_rule_conflict) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.116s
+
+OK

@@ -1,0 +1,323 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "git": "git version 2.56.1.windows.2",
+  "pwsh": "7.7.0",
+  "dependencies": {
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0",
+    "fonttools": "4.66.0",
+    "Pillow": "12.3.0",
+    "PyYAML": "6.0.3"
+  },
+  "collector": "701c203611fd1df78a1cc30120b5cbe21114fd21fb7b3c124b962aed796f1aa6",
+  "before": {
+    "os": {
+      "sha": "da0c1b6c154a1e96af9fd35182b372602a3f6fd3",
+      "branch": "dev/reliability-2027",
+      "porcelain": ""
+    },
+    "teaching": {
+      "sha": "0dd881376d37bbedce121c833d04de69d1091aae",
+      "branch": "dev/reliability-2027",
+      "porcelain": ""
+    }
+  },
+  "runs": [
+    {
+      "label": "teaching",
+      "repo": "teaching",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "scripts": {
+        "tests/test_approval_contracts.py": "9ac4180e4cc2b03712dd8cc13094ac8723ffd69348f7daa756bb4ece9dd79338",
+        "tests/test_batch_construction_lock.py": "a586fe831dff606e62f3c10dfeef5360948495c13a217664d0a613d8602e7342",
+        "tests/test_batch_size.py": "8bb981ae10812b17b5a0c340925d3235c307f6301b48ebd2ae1954cfa4d947d1",
+        "tests/test_font_safety.py": "69d2b91f1aaabf7ae6411c9ed0446564d603145f70593e09b564268a4d67d61a",
+        "tests/test_grouped_review_contracts.py": "3b4b3c7533971ee27740a3198847975c07fdbe96d09e8953350c6df11e6e9472",
+        "tests/test_installation_modes.py": "7d15d3e3553c8a5e97859a7b3305b516c7224a125376ade5cbd12674723323a3",
+        "tests/test_manifest_versions.py": "dbc20aa6848ee829e826d8a086b89b999447edd42bc1a6e9959b7081dfde220f",
+        "tests/test_native_image_review_receipt.py": "8465208ac5268c963c13450263453f6a006c7a6f70194f1c529aea54e18d2a9b",
+        "tests/test_output_manifest.py": "e92c4a296188ed30514252dcbf4197179e8f5e6ff84fa2dccf8401f85bd6aff7",
+        "tests/test_portable_bundle.py": "8e5cae41ea5cbd162e03c14466222164453ba569834fd073a802799d462ce6a4",
+        "tests/test_presentation_contracts.py": "10f6f532c697521b75bf400803ac92237374b1976ade61cfb682ff030f82e793",
+        "tests/test_representative_page_selection.py": "01e3a99780a09ca8f8cccb7f2296fe9f7e209f6a5b594d703a93e669b9b4b64b",
+        "tests/test_state_decision_contracts.py": "44af50bb42a872ec8798e59f83f68093a5380542d9ee320a63d2f3ceb91a5286"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:26:01Z",
+      "seconds": 128.11,
+      "streams": {
+        "stdout": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "teaching.stderr.txt",
+          "bytes": 12417,
+          "sha256": "555bef03d533871735f8ee115d40e60f6e638f84135f1824cd6e95b0ca4c84fb"
+        }
+      }
+    },
+    {
+      "label": "structure",
+      "repo": "teaching",
+      "argv": [
+        "python",
+        "scripts/validate_repository.py"
+      ],
+      "scripts": {
+        "scripts/validate_repository.py": "f632051ca830cbe980ca36b90f8557f10d26aea13814dec5da5cd9e69806eb22"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:28:10Z",
+      "seconds": 0.785,
+      "streams": {
+        "stdout": {
+          "file": "structure.stdout.txt",
+          "bytes": 29,
+          "sha256": "9050a3b82b464ad9253ae7e1fa296672927d24cb4a6bc46c69cc40803604c8e2"
+        },
+        "stderr": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "label": "sync",
+      "repo": "teaching",
+      "argv": [
+        "python",
+        "tests/sync_isolated.py"
+      ],
+      "scripts": {
+        "tests/sync_isolated.py": "f5745997276423945a5e42d5654f0154b4f90dd851d7b2eb3b183dc180af5838"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:28:10Z",
+      "seconds": 68.398,
+      "streams": {
+        "stdout": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "sync.stderr.txt",
+          "bytes": 957,
+          "sha256": "e96573faa59b4f68b81fedd84fe838a828c1c98effeed921892fb69a3541f097"
+        }
+      }
+    },
+    {
+      "label": "core",
+      "repo": "os",
+      "argv": [
+        "python",
+        "test.py"
+      ],
+      "scripts": {
+        "test.py": "fe27536cf56a2cdd14fbeb4b1daea3d548b917111ce59806a9f8a9566a958a80"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:29:19Z",
+      "seconds": 55.609,
+      "streams": {
+        "stdout": {
+          "file": "core.stdout.txt",
+          "bytes": 158,
+          "sha256": "8a114a0dcbfb0fc8f34563d5bc022244ebb93fcc6ace46cf617e77faafe30a23"
+        },
+        "stderr": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "label": "antigravity",
+      "repo": "os",
+      "argv": [
+        "python",
+        "docs/reliability-2027/antigravity/test_regression_2027.py",
+        "-v"
+      ],
+      "scripts": {
+        "docs/reliability-2027/antigravity/test_regression_2027.py": "fe9e1e66723b560fa2d5e07bddb779d7823acf36c62b4d311485686bc61110e6"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:30:14Z",
+      "seconds": 5.381,
+      "streams": {
+        "stdout": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "antigravity.stderr.txt",
+          "bytes": 1308,
+          "sha256": "e6a574fc79cb76f74c42931443a394258b50585d1bc8e36bce1ed098473083c4"
+        }
+      }
+    },
+    {
+      "label": "phase3",
+      "repo": "os",
+      "argv": [
+        "python",
+        "docs/reliability-2027/phase3/test_phase3_reliability.py",
+        "-v"
+      ],
+      "scripts": {
+        "docs/reliability-2027/phase3/test_phase3_reliability.py": "002f4d0f78d9c703de117bfb58bf120eb999c000380635330ec62b91058a341a"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:30:20Z",
+      "seconds": 7.419,
+      "streams": {
+        "stdout": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "phase3.stderr.txt",
+          "bytes": 1196,
+          "sha256": "8068bac4c3331bb71039d0c79d0a08dad4649493fa6900bec1d6477b58dcac26"
+        }
+      }
+    },
+    {
+      "label": "routing",
+      "repo": "os",
+      "argv": [
+        "python",
+        "benchmarks/reliability/test_phase3.py"
+      ],
+      "scripts": {
+        "benchmarks/reliability/test_phase3.py": "8c5518872b417488b87e4fbb65fc0fd4c30a8b6d813a2561c27c97bc39a8aa96"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:30:27Z",
+      "seconds": 15.736,
+      "streams": {
+        "stdout": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "routing.stderr.txt",
+          "bytes": 641,
+          "sha256": "346c5aaf1d4a88e054d9dec6041e39a8b206e6893e220a46aa7e1d060d6dd393"
+        }
+      }
+    },
+    {
+      "label": "phase31",
+      "repo": "os",
+      "argv": [
+        "python",
+        "benchmarks/reliability/test_phase31.py"
+      ],
+      "scripts": {
+        "benchmarks/reliability/test_phase31.py": "5be25c288eadb25064b8e82f138df0e9ed574e0f180029bbac05584950609b17"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:30:43Z",
+      "seconds": 11.276,
+      "streams": {
+        "stdout": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "file": "phase31.stderr.txt",
+          "bytes": 674,
+          "sha256": "a5e7168c7694ab1b6bf4addbd5f0ddb0096657a6ca28893f44d9a0bc81df1032"
+        }
+      }
+    },
+    {
+      "label": "v1",
+      "repo": "os",
+      "argv": [
+        "python",
+        "benchmarks/reliability/benchmark.py"
+      ],
+      "scripts": {
+        "benchmarks/reliability/benchmark.py": "8669314502517f7b3f24575d6c9ae849951d7f2951d2f1307a421cbbacddbcac"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:30:54Z",
+      "seconds": 7.623,
+      "streams": {
+        "stdout": {
+          "file": "v1.stdout.jsonl",
+          "bytes": 13464,
+          "sha256": "54a68d8fde9343ea9f62d1afb47c727f02431e619f187e0114cd72ba31e2d2d0"
+        },
+        "stderr": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "label": "v11",
+      "repo": "os",
+      "argv": [
+        "python",
+        "benchmarks/reliability/benchmark_1_1.py"
+      ],
+      "scripts": {
+        "benchmarks/reliability/benchmark_1_1.py": "4f878cc078f6cfdc0a8b6cd03c61456c2d1a8def126ede46d2ddae3e545a86cb",
+        "benchmarks/reliability/benchmark.py": "8669314502517f7b3f24575d6c9ae849951d7f2951d2f1307a421cbbacddbcac"
+      },
+      "exit": 0,
+      "started_utc": "2026-12-29T14:31:02Z",
+      "seconds": 11.134,
+      "streams": {
+        "stdout": {
+          "file": "v11.stdout.jsonl",
+          "bytes": 34369,
+          "sha256": "d5f8b7377d86bc9e58849dbe671234d4b0d4b071fa59f55443ef0a6830973c11"
+        },
+        "stderr": {
+          "file": null,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ],
+  "after": {
+    "os": {
+      "sha": "da0c1b6c154a1e96af9fd35182b372602a3f6fd3",
+      "branch": "dev/reliability-2027",
+      "porcelain": ""
+    },
+    "teaching": {
+      "sha": "0dd881376d37bbedce121c833d04de69d1091aae",
+      "branch": "dev/reliability-2027",
+      "porcelain": ""
+    }
+  }
+}
