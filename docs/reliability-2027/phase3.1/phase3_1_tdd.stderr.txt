@@ -4,6 +4,6 @@ test_loading_evidence_distinguishes_discovered_and_loaded (__main__.Phase31Relia
 test_version_mismatch_fails_strict_while_custom_and_unknown_pass (__main__.Phase31ReliabilityTests.test_version_mismatch_fails_strict_while_custom_and_unknown_pass) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 5.268s
+Ran 4 tests in 16.682s
 
 OK

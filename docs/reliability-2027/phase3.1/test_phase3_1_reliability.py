@@ -124,6 +124,8 @@ class Phase31ReliabilityTests(unittest.TestCase):
             (codex_dir / ".vmax-managed-skills.json").write_text(
                 json.dumps({
                     "schema": "vmax-codex-skill-sync/1.0",
+                    "repository": "https://github.com/beyelin6/vmax-teaching-skills.git",
+                    "codex_skills_dir": str(codex_dir),
                     "skills": [
                         {"name": "vmax-teaching-skills", "version": "old"},
                         {"name": "prestudy-worksheet", "version": "old"},
@@ -153,7 +155,7 @@ class Phase31ReliabilityTests(unittest.TestCase):
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
             )
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("skip customized or unmanaged skill vmax-teaching-skills", r.stdout)
+            self.assertIn("skipped_custom vmax-teaching-skills", r.stdout)
             self.assertIn("update prestudy-worksheet", r.stdout)
 
     # --- Section 4: Extended Negation & Mixed Intent (route + plan consistency) ---

@@ -6,14 +6,15 @@ import core
 
 def steps(goal,skills,platform):
     result=[('確認目標、年級與來源','vmax-router')]
-    from routing import intent,Ambiguous
+    from routing import intent,Ambiguous,NO_CREATE
     try:
         review,actions=intent(goal,skills,platform)
     except Ambiguous as exc:
         print('教學入口有歧義，請指定 --platform',*exc.args[0])
         raise SystemExit(3)
-    if review:
-        result.append(('只檢查指定內容（'+'，'.join(review)+'）','vmax-review'))
+    if review or (not actions and NO_CREATE.search(goal)):
+        label='只檢查指定內容（'+'，'.join(review)+'）' if review else '只檢查指定內容'
+        result.append((label,'vmax-review'))
         if not actions:
             return [dict(task=t,skill=s,proof='') for t,s in result]
     result.extend(actions or [('整理內容與出處','助手')])

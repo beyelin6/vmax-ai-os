@@ -39,7 +39,7 @@ class LabV1_1(benchmark.Lab):
             self.assertNotEqual(code, 0, "missing designated platform entry reported success")
 
         with self.subTest(scenario="legal_canonical_fallback"):
-            code, route = self.cli("route", q)
+            code, route = self.cli("route", q, "--platform", "auto")
             self.assertEqual(code, 0)
             self.assertIn(canonical, route)
             self.assertNotIn("未偵測到", route)
@@ -47,7 +47,7 @@ class LabV1_1(benchmark.Lab):
         # Remove canonical entry as well -> all required entries missing
         (self.skills / canonical).rename(self.root / "removed_canonical")
         with self.subTest(scenario="all_required_missing"):
-            code, route = self.cli("route", q)
+            code, route = self.cli("route", q, "--platform", "auto")
             self.assertIn("未偵測到 " + canonical, route)
             self.assertNotEqual(code, 0, "all missing entries reported success")
 
@@ -56,7 +56,7 @@ class LabV1_1(benchmark.Lab):
         names = self.install_fixture(collision=True)
         self.assertNotIn(entry, names)
         with self.subTest(scenario="collision"):
-            code, route = self.cli("route", q)
+            code, route = self.cli("route", q, "--platform", "auto")
             self.assertIn("未偵測到 " + canonical, route)
             self.assertNotEqual(code, 0, "colliding entries reported success")
 

@@ -15,7 +15,7 @@
 ### 1.2 Phase 2（10/12）與 Phase 3（12/12）基準差異釐清
 - **Phase 2（`98f15d6` / `474e1cc`）**：`docs/reliability-2027/phase3/control.jsonl` 紀錄當時 Benchmark 1.0 為 **10/12**（`S1_manual` 與 `S3_entry` 失敗）。
 - **Phase 3 原報告基準（`cc9db40` → `f42a379`）**：在該分支先前提交 `cc9db40` 已修補 `S1_manual` 與 `S3_entry`（未移除 `chatgpt-work` 硬編碼前），故 Phase 3 開始時（`f42a379`）Benchmark 1.0 改善前即為 **12/12**。
-- **本階段現況**：保留原始 `benchmarks/reliability/benchmark.py`（Benchmark 1.0）與既有診斷紀錄不變，執行結果為 **11/12**（exit `1`，僅 `test_S3_entry` 因仍硬編碼斷言 `vmax-teaching-skills-chatgpt-work` 而差異）；另新增相容 REL-002 跨平台路由的 [`benchmarks/reliability/benchmark_v1_1.py`](../../../benchmarks/reliability/benchmark_v1_1.py)（Benchmark 1.1），實測 **12/12 全部通過**（exit `0`）。
+- **本階段現況**：保留原始 `benchmarks/reliability/benchmark.py`（Benchmark 1.0，含整合後 `VMAX_PLATFORM="chatgpt"` 基準）與既有診斷紀錄不變，執行結果為 **12/12 通過**（exit `0`）；另新增相容 REL-002 跨平台 `--platform auto` 路由的 [`benchmarks/reliability/benchmark_v1_1.py`](../../../benchmarks/reliability/benchmark_v1_1.py)（Benchmark 1.1），實測 **12/12 全部通過**（exit `0`）。
 
 ---
 
@@ -66,5 +66,5 @@
 | 教學技能既有單元測試（87 項） | `0` | `Ran 87 tests -> OK` | [teaching_unittest.txt](teaching_unittest.txt) / [stderr](teaching_unittest.stderr.txt) |
 | Phase 3 回歸測試（8 項） | `0` | `Ran 8 tests -> OK` | [phase3_tdd.txt](phase3_tdd.txt) / [stderr](phase3_tdd.stderr.txt) |
 | Phase 3.1 新增回歸測試（4 項，含 `sync_codex_skills.ps1` 舊版升級與客製保留） | `0` | `Ran 4 tests -> OK` | [phase3_1_tdd.txt](phase3_1_tdd.txt) / [stderr](phase3_1_tdd.stderr.txt) |
-| Benchmark 1.0（保留原基準未改） | `1` | 11/12 通過；`S3_entry` 因基準斷言硬編碼 `chatgpt-work` 而失敗，12 行 JSONL 皆有效 | [benchmark_1_0.jsonl](benchmark_1_0.jsonl) / [stderr](benchmark_1_0.stderr.txt) |
+| Benchmark 1.0（保留原基準未改） | `0` | **12/12 全部通過**，12 行 JSONL 皆有效 | [benchmark_1_0.jsonl](benchmark_1_0.jsonl) / [stderr](benchmark_1_0.stderr.txt) |
 | Benchmark 1.1（新版跨平台路由） | `0` | **12/12 全部通過**（含指定平台缺件、canonical fallback、全缺件、碰撞），12 行 JSONL 皆有效 | [benchmark_1_1.jsonl](benchmark_1_1.jsonl) / [stderr](benchmark_1_1.stderr.txt) |

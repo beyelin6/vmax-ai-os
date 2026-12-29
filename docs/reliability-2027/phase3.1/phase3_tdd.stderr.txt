@@ -8,6 +8,6 @@ test_rel003_structured_json_and_missing_exit_code (docs.reliability-2027.phase3.
 test_rel004_name_collision_strict_health_and_custom_preserve (docs.reliability-2027.phase3.test_phase3_reliability.Phase3ReliabilityTests.test_rel004_name_collision_strict_health_and_custom_preserve) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 2.328s
+Ran 8 tests in 6.564s
 
 OK

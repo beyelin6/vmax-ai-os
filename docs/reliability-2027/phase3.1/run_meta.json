@@ -1,22 +1,18 @@
 {
   "python": "3.15.2",
   "platform": "Windows-11-10.0.26300-SP0",
-  "os_head": "d3dbfabaf754ce91eaeac5b77a11ae61509ccbb1",
-  "teaching_head": "2b95647bedd7cd70f7e2a48e2cb004793851a279",
+  "os_head": "76c51e26aefafc243a3930846d0a2d11755b724b",
+  "teaching_head": "7aaff3550a7ba43279141caa1c84b7ea05bb6641",
   "os_status": [
-    " M core.py",
-    " M routing.py",
-    "?? benchmarks/reliability/benchmark_v1_1.py",
-    "?? docs/reliability-2027/phase3.1/"
+    " M docs/reliability-2027/phase3.1/test_phase3_1_reliability.py",
+    " M project.py"
   ],
-  "teaching_status": [
-    " M scripts/sync_codex_skills.ps1"
-  ],
+  "teaching_status": [],
   "exit_codes": {
     "ai_os_core": 0,
     "phase3_tdd": 0,
     "phase3_1_tdd": 0,
-    "benchmark_1_0": 1,
+    "benchmark_1_0": 0,
     "benchmark_1_1": 0,
     "teaching_validate": 0,
     "teaching_unittest": 0
