@@ -11,7 +11,7 @@ assert entry in skills
 for query, expected in [
     ('國小社會簡報', [entry,'vmax-social-slides']),
     ('社會科學習單', [entry]),
-    ('社會科複習歌', [entry,'edu-song-mv-studio']),
+    ('社會科複習歌', [entry]),
     ('只檢查社會科簡報', ['vmax-review']),
     ('國語簡報', ['vmax-teaching-skills']),
 ]:
@@ -40,6 +40,11 @@ import subprocess
 import json
 
 
+import os
+os.environ["VMAX_TEACHING_ROOT"] = str(root.resolve())
+os.environ["VMAX_SOCIAL_TEACHING_SHA"] = "945483ed694fb7c0ad1460e09721bc78f8c24a6b"
+os.environ["VMAX_SOCIAL_OS_SHA"] = subprocess.check_output(
+    ["git","-C",str(Path(__file__).resolve().parent),"rev-parse","HEAD"],text=True).strip()
 import tempfile
 import shutil
 
@@ -67,4 +72,73 @@ assert cli("社會科已核准逐頁稿轉圖")["external_dependencies"] == []
 assert cli("社會科知識庫與簡報、MV")["missing"] == ["edu-song-mv-studio"]
 assert cli("只檢查社會科簡報，不要製作學習單")["skills"] == ["vmax-review"]
 assert "mv" not in cli("製作社會科簡報，不要製作歌曲")["social"]["dependencies"]
+from unittest.mock import patch
+from routing import NoAuthorization
+
+for query, products in [
+    ("家鄉好味道只做歌詞，不做歌曲、MV", {"lyrics"}),
+    ("四下第二單元只做複習歌，不用 MV", {"song"}),
+    ("第六冊第3單元只做 MV，不要歌曲", {"mv"}),
+    ("三年級上學期第一單元，只做學習單，不用簡報", {"worksheet"}),
+    ("家鄉的產業，學習單和簡報，只做歌詞", {"lyrics"}),
+    ("社會科只做歌曲，不要歌詞、MV", {"song"}),
+    ("社會科不要簡報、學習單，只做知識庫", {"knowledge"}),
+    ("社會科只做複習歌歌詞，不要歌曲影片", {"lyrics"}),
+    ("社會科歌詞、歌曲與 MV", {"lyrics","song","mv"}),
+]:
+    plan = social_plan(query,skills)
+    assert set(plan["dependencies"]) == products, (query,plan)
+    actions = select(query,"quick",skills)[1]
+    assert ("edu-song-mv-studio" in actions) == ("mv" in products), actions
+    print(query,sorted(products))
+for q in ("國語四下第二單元", "國語家鄉好味道", "四上第三課國語簡報", "數學三上第一單元"):
+    assert social_plan(q,skills) is None
+for page in ("P3","P03","第3頁","p03"):
+    assert social_plan("家鄉好味道只修"+page,skills)["requested_pages"]==["3"]
+assert social_plan("社會只修P03至P5，不修P4",skills)["requested_pages"]==["3","5"]
+for q in ("社會科不要做簡報","社會科只修P03，不修第3頁","社會科只修P0","社會科只修"):
+    try:
+        select(q,"quick",skills)
+        raise AssertionError(q)
+    except NoAuthorization:
+        pass
+
+assert cli("家鄉好味道只做複習歌")["status"]=="OK"
+for var in ("VMAX_SOCIAL_OS_SHA","VMAX_SOCIAL_TEACHING_SHA"):
+    for value,code in [("",7),("0"*40,4)]:
+        with patch.dict(os.environ,{var:value}):
+            assert cli("家鄉好味道只做歌詞")["exit"]==code
+for path in (base/"core/governance/social-studies-workflow.md",base/"skills"/entry/"SKILL.md"):
+    original = path.read_bytes()
+    path.write_bytes(original+b"changed")
+    assert cli("社會科學習單")["exit"] == 4
+    path.write_bytes(original)
+module=base/"skills"/entry/"SKILL.md"
+original=module.read_bytes()
+for version,code in [(b"",7),(b"version: 2027.2.9",4)]:
+    module.write_bytes(original.replace(b"version: 2027.3.0",version))
+    assert cli("社會科學習單")["exit"] == code
+module.write_bytes(original)
+
+sys.path.insert(0,str(Path(__file__).resolve().parent/"benchmarks/reliability"))
+from benchmark_1_2 import Lab
+lab=Lab()
+lab.root,lab.log=base,[]
+cp=lab.checkpoint()
+cp["subject"]="social"
+lab.write("cp.json",cp)
+args=("--checkpoint","cp.json")
+result=cli("只修P02",*args)
+assert result["requested_page_ids"]==["P2"] and result["verified"]==["P2"]
+assert cli("只修P03",*args)["status"]=="BLOCKED"
+assert cli("確認",*args)["status"]=="CONFIRMATION_SCOPE_REQUIRED"
+assert cli("繼續",*args)["social"]["subject"]=="social"
+cp["subject"]="國語"
+lab.write("cp.json",cp)
+assert cli("只修P02",*args)["status"]=="BLOCKED"
+cp["subject"]="社會科"
+cp["status"]="PENDING_SYNC"
+lab.write("cp.json",cp)
+assert cli("只修P02",*args)["status"]=="BLOCKED"
 sandbox.cleanup()
+print("Phase 3.1 PASS")

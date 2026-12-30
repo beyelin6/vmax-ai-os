@@ -57,6 +57,11 @@ def entry_for(skills, platform):
 
 def intent(goal,skills,platform):
     """Return explicitly reviewed objects and authorized production steps."""
+    plan = social_plan(goal,skills)
+    if plan:
+        if plan['intent'] == 'audit':
+            return [goal],[]
+        return [],production(goal,skills,platform)
     review=[]
     make=[]
     for clause in CLAUSE.split(goal):
@@ -89,43 +94,101 @@ def has_slide(text):
 SOCIAL_MARK = '<!-- social-integration-2027 -->'
 
 
-def social_plan(query, skills):
-    """Describe dependencies, never infer a teacher event from a prompt."""
-    if not isinstance(skills, dict) or not any(
-            n in skills and SOCIAL_MARK in skills[n][1]
-            for n in ('vmax-social-teaching', 'vmax-social-slides')):
+SOCIAL_SKILLS = ('vmax-social-teaching', 'vmax-social-slides')
+BOOK = r'(?:[三四五六3456](?:年級)?[上下](?:學期|冊)?|第[一二三四五六七八1-8]冊)'
+UNIT = r'第[一二三四五六七八九十0-9]+單元'
+TITLE = r'家鄉(?:的|好味道|探索|生活|產業|地圖)|我的家鄉|生產與消費|消費與生產|居民與環境|臺灣的歷史|地方自治'
+NEG = r'不要|不用|不做|不必|無須|不需(?:要)?|請勿|禁止|排除|不含|不產出|不製作|不生成|勿做|不修'
+ONLY = r'只(?:要|做|需|製作|產出|生成|給|修|改)|僅(?:需|做|製作|產出|修|改)'
+PRODUCT = re.compile(r'(?P<lyrics>(?:複習歌|歌曲|教學歌)?(?:的)?歌詞)|'
+                     r'(?P<mv>(?:歌曲|複習歌|教學歌)?\s*MV|音樂錄影帶|歌曲影片)|'
+                     r'(?P<song>歌曲|複習歌|教學歌|音檔|作曲)|'
+                     r'(?P<worksheet>學習單)|(?P<knowledge>知識(?:庫|母體)?)|'
+                     r'(?P<slides>簡報|投影片|逐頁稿|PPTX?|Slides|轉圖)', re.I)
+PAGE = re.compile(r'(?<![a-z0-9])P\s*(\d+)(?![a-z0-9])|第\s*(\d+)\s*頁', re.I)
+
+
+def social_subject(text):
+    if re.search('國語|國文|高中|國中|社會科學(?!習)|社會情緒|數學|自然科|英語', text):
+        return False
+    return bool(re.search('社會|歷史|地理|公民|'+TITLE, text) or
+                (re.search(BOOK,text) and re.search(UNIT,text)))
+
+
+def requested(query):
+    """Restrictions apply to coordinated lists, with an explicit verb resetting scope."""
+    def expand(match):
+        lo, hi = map(int,match.groups())
+        if not 1 <= lo <= hi <= lo+500:
+            raise NoAuthorization
+        return '、'.join('P'+str(i) for i in range(lo,hi+1))
+    query = re.sub(r'(?:P|第)\s*(\d{1,5})\s*頁?\s*[-~～至到–]\s*(?:P|第)?\s*(\d{1,5})頁?',
+                   expand,query,flags=re.I)
+    items, excluded, pages, omit = set(), set(), [], set()
+    limited = negative = False
+    for part in re.split(r'[，,。；;！!？?\n]|但(?:是)?|改為|改成|同時|並且|(?='+NEG+'|'+ONLY+r')',query):
+        if not part.strip():
+            continue
+        only = re.match(ONLY,part.strip())
+        if only and not limited:
+            limited = True
+            items.clear()
+            if PAGE.search(part):
+                pages.clear()
+        if re.match(NEG,part.strip()):
+            negative = True
+        elif only or re.match(r'(?:請|再|另|並)?(?:做|修|改|製作|提供|產出|生成|保留)',part.strip()):
+            negative = False
+        if limited and not only and not negative and re.match(r'(?:還有|以及|另外|再|另|並)',part.strip()):
+            continue
+        found = {m.lastgroup for m in PRODUCT.finditer(part)}
+        denied = negative or bool(re.search(r'(?:先)?不(?:用|要|做|修|改)$',part.strip()))
+        (excluded if denied else items).update(found)
+        for m in PAGE.finditer(part):
+            value = (m[1] or m[2]).lstrip('0')
+            if value and denied:
+                omit.add(value)
+            elif value and value not in pages:
+                pages.append(value)
+    return items-excluded, [p for p in pages if p not in omit], excluded
+
+
+def social_plan(query, skills, *, subject=None):
+    """Product requests are suggestions. Only RC1 can verify an existing approval."""
+    if subject != 'social' and (not isinstance(skills, dict) or not any(
+            n in skills and SOCIAL_MARK in skills[n][1] for n in SOCIAL_SKILLS)):
         return None
-    if not re.search('社會|歷史|地理|公民', query) or re.search(
-            '國語|高中|國中|社會科學(?!習)|社會情緒', query):
+    if subject != 'social' and not social_subject(query):
         return None
-    review = AUDIT.search(query) and not CREATE.search(query)
-    if NO_CREATE.search(query):
-        query = '，'.join(c for c in CLAUSE.split(query) if not NO_CREATE.search(c))
-        if not query:
-            return None
-    repair = re.search(r'(?:局修|修正|只修|修復|修改)', query)
-    pages = re.findall(r'第 *([0-9]+) *頁', query)
-    ppt = re.search('ppt|slides|既有簡報', query, re.I)
-    approved = re.search('已核准|已確認', query) and not re.search('未核准|未確認|尚未', query)
+    wanted, pages, excluded = requested(query)
+    review = AUDIT.search(query) and (not CREATE.search(query) or
+                                      re.search('只(?:檢查|審查|校對|驗收)',query))
+    repair = re.search('局部修|局修|修正|只修|只改|修復|修改|修補|改第|修第|修 *P|改 *P|修圖',query,re.I)
+    ppt = 'slides' in wanted and re.search('ppt|slides|既有簡報', query, re.I)
+    approved = re.search('已核准|已確認',query) and not re.search('未核准|未確認|尚未',query)
     stage = ('audit' if review else 'repair' if repair else
-             'resume' if re.search('續作|接續|繼續', query) else
+             'resume' if context_only(query) or re.search('續作|接續|繼續',query) else
              'approved-plan' if approved and (ppt or '逐頁稿' in query) else
              'PPT-source' if ppt else 'new')
-    products = {}
-    if stage != 'audit':
-        if has_slide(query) or ppt or repair or '逐頁稿' in query:
-            products['slides'] = ['selection', 'slide-script', 'representatives']
-        if '學習單' in query:
-            products['worksheet'] = ['selection']
-        if re.search('歌曲|複習歌|MV', query, re.I):
-            products['mv'] = ['selection', 'lyrics', 'audio', 'PENDING_SOURCE']
-        if '知識' in query or not products:
-            products['knowledge'] = ['source']
+    if stage == 'repair' and (not pages or re.search(r'(?:不要|不用|不必|禁止)\s*(?:局修|修正|修復|修改|修補)',query)):
+        raise NoAuthorization
+    if stage == 'audit':
+        wanted.clear()
+    elif stage == 'repair' and not wanted and pages:
+        wanted.add('slides')
+    elif stage == 'new' and not wanted and not re.search(NEG+'|'+ONLY,query):
+        wanted.add('knowledge')
+    if not wanted and stage not in ('resume','audit','repair'):
+        raise NoAuthorization
+    needs = dict(slides=['selection','slide-script','representatives'],
+                 worksheet=['selection'], knowledge=['source'], lyrics=['selection'],
+                 song=['selection','lyrics'], mv=['selection','lyrics','audio','PENDING_SOURCE'])
     return dict(subject='social', intent=stage, source_state='PPT' if ppt else
                 'script' if '逐頁稿' in query else 'source-required',
                 approvals='VERIFY_CHECKPOINT', approval_granted=False,
-                requested_pages=pages, dependencies=products,
-                direct_conversion_requested=bool(ppt and re.search('授權|直接轉圖',query)))
+                requested_pages=pages, dependencies={k:v for k,v in needs.items() if k in wanted},
+                direct_conversion_requested=bool(ppt and 'slides' in wanted and
+                    re.search('授權|直接轉圖',query) and not re.search('未授權|不授權',query)))
 
 
 def production(goal,skills,platform):
@@ -138,7 +201,7 @@ def production(goal,skills,platform):
             return [('檢查社會科教材','vmax-review')]
         if plan['intent'] == 'resume':
             return [('核對接續證據','vmax-project')]
-        output = plan['intent'] in ('repair', 'approved-plan')
+        output = plan['intent'] in ('repair', 'approved-plan') and 'slides' in plan['dependencies']
         actions = [] if output else [('社會科來源核對','vmax-social-teaching')]
         if 'slides' in plan['dependencies']:
             actions.append(('社會科簡報','vmax-social-slides'))
@@ -246,19 +309,109 @@ def verify_skill(name, receipt, target, source, expected, approved):
     return item
 
 
+def trial_check(target, receipts, names):
+    """Trust pins come from the operator, never from project or checkpoint data."""
+    import hashlib
+    import os
+    from pathlib import Path
+    import subprocess
+
+    def digest(data):
+        return hashlib.sha256(data.replace(b'\r\n',b'\n')).hexdigest()
+
+    def git(root,*args):
+        return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL)
+
+    teaching = '945483ed694fb7c0ad1460e09721bc78f8c24a6b'
+    workflow = 'core/governance/social-studies-workflow.md'
+    expected = '8306772a55bb9b5a0b3b2e91e59e634bd5d87ec41cfbe8e9f90d9724126e3799'
+    report = dict(version='2027.3.0', expected_workflow_sha256=expected)
+    try:
+        base = Path(__file__).resolve().parent
+        teach = Path(os.getenv('VMAX_TEACHING_ROOT',base.parent/'teaching')).resolve()
+        for key,root in [('os',base),('teaching',teach)]:
+            pin = os.getenv('VMAX_SOCIAL_'+key.upper()+'_SHA','')
+            actual = git(root,'rev-parse','HEAD').decode().strip()
+            report[key+'_sha'] = actual
+            if not re.fullmatch('[0-9a-f]{40}',pin):
+                return 'VERSION_UNKNOWN',report
+            if actual != pin or (key=='teaching' and pin!=teaching):
+                return 'VERSION_MISMATCH',report
+        for filename in ('routing.py','support.py','evidence.py','vmax.py'):
+            if digest((base/filename).read_bytes()) != digest(git(base,'show','HEAD:'+filename)):
+                return 'VERSION_MISMATCH',report
+        data = (target.parent/workflow).read_bytes()
+        report['workflow_sha256'] = digest(data)
+        if report['workflow_sha256'] != expected or digest(git(teach,'show',teaching+':'+workflow)) != expected:
+            return 'VERSION_MISMATCH',report
+        for name in names:
+            item = receipts.get(name,{})
+            ref = digest(git(teach,'show',teaching+':skills/'+name+'/SKILL.md'))
+            if not item.get('version'):
+                return 'VERSION_UNKNOWN',report
+            if item['version'] != report['version'] or item.get('normalized_sha256') != ref:
+                return 'VERSION_MISMATCH',report
+        return 'MATCH',report
+    except (OSError,UnicodeError,subprocess.SubprocessError):
+        return 'VERSION_UNKNOWN',report
+
+
+def checkpoint_route(a,skills,target,receipts):
+    import evidence
+    root = a.project.resolve()
+    try:
+        cp = evidence.latest(root,a.checkpoint,None)
+        metadata = [cp,cp['state']]
+        metadata.extend(d for d in (cp.get('course'),cp.get('metadata')) if isinstance(d,dict))
+        subjects = {str(d['subject']).lower() for d in metadata if d.get('subject')}
+        social = {'social','social_studies','social-studies','social studies','社會科','社會'}
+        title = ' '.join(str(d.get(k,'')) for d in metadata for k in
+                         ('lesson_id','lesson_title','course_title','course_name','book','unit'))
+        if not (subjects & social or (not subjects and (social_subject(title) or social_subject(a.keyword)))):
+            if context_only(a.keyword) and not subjects & social:
+                evidence.run(root,a)
+            raise evidence.Invalid('WRONG_SUBJECT')
+        evidence.require(not subjects-social and not re.search('國語|國文|數學|自然科|英語',a.keyword),'WRONG_SUBJECT')
+        plan = social_plan(a.keyword,skills,subject='social')
+        result = evidence.resume(root,a.checkpoint,cp['lesson_id'])
+        evidence.require(result['revision']==cp['revision'],'CHECKPOINT_CONFLICT')
+        result.update(social=plan,skills=['vmax-project'],approval_granted=False)
+        if a.strict:
+            state,receipt = trial_check(target,receipts,SOCIAL_SKILLS)
+            result['trial']=receipt
+            if state != 'MATCH':
+                result['status']=state
+        if plan['intent'] != 'resume' and plan['intent'] != 'repair':
+            for key in ('pending','repair','recover','verified','blocked'):
+                result.pop(key,None)
+        if context_only(a.keyword) and '確認' in a.keyword and result['status'] in ('READY','NEW','REPAIR','COMPLETE'):
+            result['status']='CONFIRMATION_SCOPE_REQUIRED'
+        if plan['intent']=='repair':
+            ids = cp.get('continuous_run',{}).get('authorized_page_ids',[])
+            requested_ids = []
+            for number in plan['requested_pages']:
+                matches = [pid for pid in ids if re.fullmatch('P0*'+number,pid,re.I)]
+                evidence.require(len(matches)==1,'SCOPE_MISMATCH')
+                requested_ids.extend(matches)
+            evidence.require(requested_ids and 'slides' in plan['dependencies'],'SCOPE_REQUIRED')
+            for key in ('pending','repair','recover','verified','blocked'):
+                result[key] = [v for v in result.get(key,[]) if v in requested_ids]
+            result['requested_page_ids']=requested_ids
+    except (NoAuthorization,evidence.Invalid,KeyError,ValueError,TypeError,AttributeError,OSError,RuntimeError,ImportError):
+        result=dict(status='BLOCKED',approval_granted=False,skills=[])
+    code = 0 if result['status'] in ('READY','REPAIR','COMPLETE','NEW') else 1
+    result['exit']=code
+    print(json.dumps(result,ensure_ascii=False))
+    raise SystemExit(code)
+
+
 def show(a,skills,receipts,conflicts,target,source):
+    if a.checkpoint:
+        checkpoint_route(a,skills,target,receipts)
     if context_only(a.keyword):
-        if a.checkpoint:
-            import evidence
-            evidence.run(a.project.resolve(),a)
         print(json.dumps(dict(status='CONTEXT_REQUIRED',skills=[],approval_granted=False,exit=8))
               if a.strict else '需要有效課程 checkpoint，未核准或啟動任何工作')
         raise SystemExit(8)
-    if a.checkpoint and social_plan(a.keyword,skills):
-        import evidence
-        evidence.run(a.project.resolve(),a)
-    if a.checkpoint:
-        raise SystemExit('--checkpoint 僅供狀態短指令或 resume 使用')
     try:
         mode,names=select(a.keyword,a.mode,skills,a.platform)
     except NoAuthorization:
@@ -315,6 +468,24 @@ def show(a,skills,receipts,conflicts,target,source):
                 mismatches.append(name)
             elif item['version_ok'] is None and item['requires_verification']:
                 unknown.append(name)
+        trial = {}
+        plan = social_plan(a.keyword,skills) if any(n.startswith('vmax-social-') or
+                    n in ('vmax-review','vmax-project') for n in names) else None
+        modules = [n for n in names if n in SOCIAL_SKILLS]
+        if plan and not modules:
+            modules = ['vmax-social-teaching']
+        if modules and not missing:
+            trust,trial = trial_check(target,receipts,modules)
+            if trust == 'VERSION_MISMATCH':
+                mismatches.extend(n for n in modules if n not in mismatches)
+            elif trust == 'VERSION_UNKNOWN':
+                unknown.extend(modules)
+            else:
+                for n in modules:
+                    if n not in evidence:
+                        continue
+                    evidence[n].update(version_status='MATCH',version_state='match',
+                                       version_ok=True,version_match=True)
         if missing:
             status,code='MISSING',1
         elif any(n in evidence for n in conflicts.values()):
@@ -329,9 +500,7 @@ def show(a,skills,receipts,conflicts,target,source):
             status={'READY':'OK','MISSING':'MISSING_REQUIRED'}.get(status,status)
         integrated = {n for n in names if n in ('vmax-social-teaching','vmax-social-slides')
                       and n in skills and SOCIAL_MARK in skills[n][1]}
-        plan = social_plan(a.keyword,skills) if any(n.startswith('vmax-social-') or
-                    n in ('vmax-review','vmax-project') for n in names) else None
-        print(json.dumps(dict(**({'social':plan} if plan else {}),status=status,mode=mode,skills=names,missing=missing,ambiguous=[],
+        print(json.dumps(dict(**({'trial':trial} if trial else {}),**({'social':plan} if plan else {}),status=status,mode=mode,skills=names,missing=missing,ambiguous=[],
                               exit=code,external_dependencies=[n for n in names if n in EXTERNAL and n not in integrated],missing_optional=optional,verification=evidence,evidence=evidence,
                               conflicts=conflicts,mismatches=mismatches,unknown=unknown),ensure_ascii=False))
         raise SystemExit(code)
