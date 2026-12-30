@@ -86,18 +86,65 @@ def has_slide(text):
     return bool(re.search('簡報|投影片|PPT',text,re.I))
 
 
+SOCIAL_MARK = '<!-- social-integration-2027 -->'
+
+
+def social_plan(query, skills):
+    """Describe dependencies, never infer a teacher event from a prompt."""
+    if not isinstance(skills, dict) or not any(
+            n in skills and SOCIAL_MARK in skills[n][1]
+            for n in ('vmax-social-teaching', 'vmax-social-slides')):
+        return None
+    if not re.search('社會|歷史|地理|公民', query) or re.search(
+            '國語|高中|國中|社會科學(?!習)|社會情緒', query):
+        return None
+    review = AUDIT.search(query) and not CREATE.search(query)
+    if NO_CREATE.search(query):
+        query = '，'.join(c for c in CLAUSE.split(query) if not NO_CREATE.search(c))
+        if not query:
+            return None
+    repair = re.search(r'(?:局修|修正|只修|修復|修改)', query)
+    pages = re.findall(r'第 *([0-9]+) *頁', query)
+    ppt = re.search('ppt|slides|既有簡報', query, re.I)
+    approved = re.search('已核准|已確認', query) and not re.search('未核准|未確認|尚未', query)
+    stage = ('audit' if review else 'repair' if repair else
+             'resume' if re.search('續作|接續|繼續', query) else
+             'approved-plan' if approved and (ppt or '逐頁稿' in query) else
+             'PPT-source' if ppt else 'new')
+    products = {}
+    if stage != 'audit':
+        if has_slide(query) or ppt or repair or '逐頁稿' in query:
+            products['slides'] = ['selection', 'slide-script', 'representatives']
+        if '學習單' in query:
+            products['worksheet'] = ['selection']
+        if re.search('歌曲|複習歌|MV', query, re.I):
+            products['mv'] = ['selection', 'lyrics', 'audio', 'PENDING_SOURCE']
+        if '知識' in query or not products:
+            products['knowledge'] = ['source']
+    return dict(subject='social', intent=stage, source_state='PPT' if ppt else
+                'script' if '逐頁稿' in query else 'source-required',
+                approvals='VERIFY_CHECKPOINT', approval_granted=False,
+                requested_pages=pages, dependencies=products,
+                direct_conversion_requested=bool(ppt and re.search('授權|直接轉圖',query)))
+
+
 def production(goal,skills,platform):
     def has(pattern):
         return re.search(pattern,goal,re.I)
     products=[(label,name) for pattern,label,name in PRODUCTS if has(pattern)]
-    # A legacy skill with the same name does not advertise this workflow.
-    social_entry = 'vmax-social-teaching'
-    entry = skills.get(social_entry) if isinstance(skills, dict) else None
-    if (isinstance(entry, (tuple, list)) and len(entry) >= 2
-            and '<!-- social-integration-2027 -->' in entry[1]
-            and has('社會科|國小社會|社會簡報|社會投影片|社會學習單|社會教案|社會備課|備課社會|社會複習歌')
-            and not has('國語|高中|國中|社會科學(?!習)')):
-        return [('社會科備課與來源核對', social_entry)] + products
+    plan = social_plan(goal, skills)
+    if plan:
+        if plan['intent'] == 'audit':
+            return [('檢查社會科教材','vmax-review')]
+        if plan['intent'] == 'resume':
+            return [('核對接續證據','vmax-project')]
+        output = plan['intent'] in ('repair', 'approved-plan')
+        actions = [] if output else [('社會科來源核對','vmax-social-teaching')]
+        if 'slides' in plan['dependencies']:
+            actions.append(('社會科簡報','vmax-social-slides'))
+        if 'mv' in plan['dependencies']:
+            actions.append(('歌曲交接','edu-song-mv-studio'))
+        return actions
     if products:
         # Do not expand a standalone worksheet into a whole course.
         extra=[]
@@ -207,6 +254,9 @@ def show(a,skills,receipts,conflicts,target,source):
         print(json.dumps(dict(status='CONTEXT_REQUIRED',skills=[],approval_granted=False,exit=8))
               if a.strict else '需要有效課程 checkpoint，未核准或啟動任何工作')
         raise SystemExit(8)
+    if a.checkpoint and social_plan(a.keyword,skills):
+        import evidence
+        evidence.run(a.project.resolve(),a)
     if a.checkpoint:
         raise SystemExit('--checkpoint 僅供狀態短指令或 resume 使用')
     try:
@@ -240,6 +290,20 @@ def show(a,skills,receipts,conflicts,target,source):
                 continue
             item=verify_skill(name,receipts.get(name),target,source,required.get(name),approved.get(name))
             evidence[name]=item
+            if (name in ('vmax-social-slides','vmax-social-teaching') and name in skills
+                    and SOCIAL_MARK in skills[name][1]):
+                workflow = target.parent/'core/governance/social-studies-workflow.md'
+                try:
+                    body = workflow.read_text(encoding='utf-8')
+                except (OSError, UnicodeError):
+                    body = ''
+                if body:
+                    import hashlib
+                    item['workflow_sha256'] = hashlib.sha256(body.encode('utf-8')).hexdigest()
+                if not all(k in body for k in ('COURSE_REVIEW','REPRESENTATIVE_REVIEW','BATCH')):
+                    item['missing_dependency'] = workflow.name
+                    missing.append(name)
+                    continue
             if not item['loaded']:
                 advisory=(name=='bee-slide-layout' and a.json and not a.explicit_strict)
                 (optional if (name in OPTIONAL-EXTERNAL or advisory) and not pinned else missing).append(name)
@@ -263,8 +327,12 @@ def show(a,skills,receipts,conflicts,target,source):
             status,code='READY',0
         if a.json:
             status={'READY':'OK','MISSING':'MISSING_REQUIRED'}.get(status,status)
-        print(json.dumps(dict(status=status,mode=mode,skills=names,missing=missing,ambiguous=[],
-                              exit=code,external_dependencies=[n for n in names if n in EXTERNAL],missing_optional=optional,verification=evidence,evidence=evidence,
+        integrated = {n for n in names if n in ('vmax-social-teaching','vmax-social-slides')
+                      and n in skills and SOCIAL_MARK in skills[n][1]}
+        plan = social_plan(a.keyword,skills) if any(n.startswith('vmax-social-') or
+                    n in ('vmax-review','vmax-project') for n in names) else None
+        print(json.dumps(dict(**({'social':plan} if plan else {}),status=status,mode=mode,skills=names,missing=missing,ambiguous=[],
+                              exit=code,external_dependencies=[n for n in names if n in EXTERNAL and n not in integrated],missing_optional=optional,verification=evidence,evidence=evidence,
                               conflicts=conflicts,mismatches=mismatches,unknown=unknown),ensure_ascii=False))
         raise SystemExit(code)
     if mode=='訪談' and names[0] in skills:
