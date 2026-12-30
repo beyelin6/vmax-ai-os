@@ -55,10 +55,10 @@ for folder in (root/"skills", Path(__file__).resolve().parent/"skills"):
 shutil.copytree(root/"core/governance",base/"core/governance")
 
 
-def cli(query, *args):
+def cli(query, *args, pins=None):
     cmd = [sys.executable, str(Path(__file__).with_name("vmax.py")), "route",
            str(base), query, "--skills-dir", str(base/"skills"), "--json", *args]
-    run = subprocess.run(cmd, capture_output=True, encoding="utf8")
+    run = subprocess.run(cmd, capture_output=True, encoding="utf8", env={**os.environ, **(pins or {})})
     assert not run.stderr, run.stderr
     data = json.loads(run.stdout)
     assert data["exit"] == run.returncode
@@ -72,7 +72,6 @@ assert cli("社會科已核准逐頁稿轉圖")["external_dependencies"] == []
 assert cli("社會科知識庫與簡報、MV")["missing"] == ["edu-song-mv-studio"]
 assert cli("只檢查社會科簡報，不要製作學習單")["skills"] == ["vmax-review"]
 assert "mv" not in cli("製作社會科簡報，不要製作歌曲")["social"]["dependencies"]
-from unittest.mock import patch
 from routing import NoAuthorization
 
 for query, products in [
@@ -84,6 +83,7 @@ for query, products in [
     ("社會科只做歌曲，不要歌詞、MV", {"song"}),
     ("社會科不要簡報、學習單，只做知識庫", {"knowledge"}),
     ("社會科只做複習歌歌詞，不要歌曲影片", {"lyrics"}),
+    ("家鄉好味道只做複習歌，MV 先不用", {"song"}),
     ("社會科歌詞、歌曲與 MV", {"lyrics","song","mv"}),
 ]:
     plan = social_plan(query,skills)
@@ -106,8 +106,7 @@ for q in ("社會科不要做簡報","社會科只修P03，不修第3頁","社�
 assert cli("家鄉好味道只做複習歌")["status"]=="OK"
 for var in ("VMAX_SOCIAL_OS_SHA","VMAX_SOCIAL_TEACHING_SHA"):
     for value,code in [("",7),("0"*40,4)]:
-        with patch.dict(os.environ,{var:value}):
-            assert cli("家鄉好味道只做歌詞")["exit"]==code
+        assert cli("家鄉好味道只做歌詞",pins={var:value})["exit"]==code
 for path in (base/"core/governance/social-studies-workflow.md",base/"skills"/entry/"SKILL.md"):
     original = path.read_bytes()
     path.write_bytes(original+b"changed")

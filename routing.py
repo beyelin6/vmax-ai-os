@@ -122,6 +122,9 @@ def requested(query):
         if not 1 <= lo <= hi <= lo+500:
             raise NoAuthorization
         return '、'.join('P'+str(i) for i in range(lo,hi+1))
+    # Keep a trailing refusal with its object before splitting adjacent directives.
+    query = re.sub(r'(?:先)?(?:不用|不要|不做|不修|不改)(?=\s*(?:[，,。；;！!？?\n]|$))',
+                   '不列入',query)
     query = re.sub(r'(?:P|第)\s*(\d{1,5})\s*頁?\s*[-~～至到–]\s*(?:P|第)?\s*(\d{1,5})頁?',
                    expand,query,flags=re.I)
     items, excluded, pages, omit = set(), set(), [], set()
@@ -142,7 +145,7 @@ def requested(query):
         if limited and not only and not negative and re.match(r'(?:還有|以及|另外|再|另|並)',part.strip()):
             continue
         found = {m.lastgroup for m in PRODUCT.finditer(part)}
-        denied = negative or bool(re.search(r'(?:先)?不(?:用|要|做|修|改)$',part.strip()))
+        denied = negative or bool(re.search(r'不列入$',part.strip()))
         (excluded if denied else items).update(found)
         for m in PAGE.finditer(part):
             value = (m[1] or m[2]).lstrip('0')
@@ -170,13 +173,13 @@ def social_plan(query, skills, *, subject=None):
              'resume' if context_only(query) or re.search('續作|接續|繼續',query) else
              'approved-plan' if approved and (ppt or '逐頁稿' in query) else
              'PPT-source' if ppt else 'new')
-    if stage == 'repair' and (not pages or re.search(r'(?:不要|不用|不必|禁止)\s*(?:局修|修正|修復|修改|修補)',query)):
+    if stage == 'repair' and not pages:
         raise NoAuthorization
     if stage == 'audit':
         wanted.clear()
     elif stage == 'repair' and not wanted and pages:
         wanted.add('slides')
-    elif stage == 'new' and not wanted and not re.search(NEG+'|'+ONLY,query):
+    elif stage == 'new' and not wanted and not excluded and not re.search(NEG+'|'+ONLY,query):
         wanted.add('knowledge')
     if not wanted and stage not in ('resume','audit','repair'):
         raise NoAuthorization
@@ -367,6 +370,8 @@ def checkpoint_route(a,skills,target,receipts):
         social = {'social','social_studies','social-studies','social studies','社會科','社會'}
         title = ' '.join(str(d.get(k,'')) for d in metadata for k in
                          ('lesson_id','lesson_title','course_title','course_name','book','unit'))
+        if not subjects and re.search('國語|國文|數學|英語|自然科',title):
+            subjects.add('other')
         if not (subjects & social or (not subjects and (social_subject(title) or social_subject(a.keyword)))):
             if context_only(a.keyword) and not subjects & social:
                 evidence.run(root,a)
@@ -397,6 +402,8 @@ def checkpoint_route(a,skills,target,receipts):
             for key in ('pending','repair','recover','verified','blocked'):
                 result[key] = [v for v in result.get(key,[]) if v in requested_ids]
             result['requested_page_ids']=requested_ids
+            if result.get('scope') == 'authorized_pages':
+                result['scope']='requested_pages'
     except (NoAuthorization,evidence.Invalid,KeyError,ValueError,TypeError,AttributeError,OSError,RuntimeError,ImportError):
         result=dict(status='BLOCKED',approval_granted=False,skills=[])
     code = 0 if result['status'] in ('READY','REPAIR','COMPLETE','NEW') else 1
