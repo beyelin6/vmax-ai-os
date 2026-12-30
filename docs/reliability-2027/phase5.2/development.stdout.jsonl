@@ -1,0 +1,15 @@
+{"case": "VP01", "status": "PASS", "evidence": {"ink_boxes": 10}, "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP02", "status": "PASS", "evidence": null, "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP03", "status": "PASS", "evidence": null, "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP04", "status": "PASS", "evidence": null, "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP05", "status": "PASS", "evidence": {"font": "d5cb3539cd9cab3d38fccc5e04c42b6adc11d7dcf87bea624f1b269c6c360c6d", "locale": "zh-TW"}, "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP06", "status": "PASS", "evidence": null, "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP07", "status": "FAIL", "evidence": "module 'visual_precision' has no attribute 'SCHEMAS'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP08", "status": "FAIL", "evidence": "[Errno 2] No such file or directory: 'D:\\\\beye\\\\vp52-b\\\\patch\\\\patched.png'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP09", "status": "FAIL", "evidence": "'q'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP10", "status": "FAIL", "evidence": "'q'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP11", "status": "FAIL", "evidence": "'q'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP12", "status": "FAIL", "evidence": "[Errno 2] No such file or directory: 'D:\\\\beye\\\\vp52-b\\\\patch\\\\qa.json'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP13", "status": "FAIL", "evidence": "[Errno 2] No such file or directory: 'D:\\\\beye\\\\vp52-b\\\\patch\\\\patched.png'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP14", "status": "FAIL", "evidence": "[Errno 2] No such file or directory: 'D:\\\\beye\\\\vp52-b\\\\patch\\\\patched.png'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}
+{"case": "VP15", "status": "FAIL", "evidence": "'q'", "visual": "NOT_RUN", "teacher": "NOT_RUN", "fixture": "SYNTHETIC"}

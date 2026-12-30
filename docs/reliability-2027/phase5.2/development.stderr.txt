@@ -1,0 +1,93 @@
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 172, in VP07
+    q = fixture()
+        ^^^^^^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 66, in fixture
+    m = v.parse((v.SCHEMAS/'examples/output-manifest.example.json').read_bytes())
+                 ^^^^^^^^^
+AttributeError: module 'visual_precision' has no attribute 'SCHEMAS'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 188, in VP08
+    b = Image.open(D/'patch/patched.png')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\.vmax-test-deps\PIL\Image.py", line 3639, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\beye\\vp52-b\\patch\\patched.png'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 197, in VP09
+    need(digest('synthetic.png')==outputs['q']['source_sha256'],'overwritten')
+                                  ~~~~~~~^^^^^
+KeyError: 'q'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 203, in VP10
+    run(outputs['q'],'again')
+        ~~~~~~~^^^^^
+KeyError: 'q'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 209, in VP11
+    q=outputs['q']
+      ~~~~~~~^^^^^
+KeyError: 'q'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 223, in VP12
+    qa=v.parse((D/'patch/qa.json').read_bytes())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\beye\\vp52-b\\patch\\qa.json'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 244, in VP13
+    im=Image.open(D/'patch/patched.png')
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\beye\.vmax-test-deps\PIL\Image.py", line 3639, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\beye\\vp52-b\\patch\\patched.png'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 258, in VP14
+    (lab.root/'P2.png').write_bytes((D/'patch/patched.png').read_bytes())
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\beye\\vp52-b\\patch\\patched.png'
+Traceback (most recent call last):
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 296, in <module>
+    result=fn()
+           ^^^^
+  File "D:\beye\vmax-ai-os\benchmarks\reliability\visual_benchmark.py", line 279, in VP15
+    q=dict(outputs['q'], mode='highlight', old='智慧',text='智慧',source='flat.png',
+           ~~~~~~~^^^^^
+KeyError: 'q'

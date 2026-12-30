@@ -1,0 +1,32 @@
+{
+  "size": 192,
+  "color": "#165569",
+  "common": "#be542d",
+  "locale": "zh-TW",
+  "gap": 56,
+  "lesson_id": "SYNTHETIC-L08",
+  "page_id": "P32",
+  "version": "sample-1",
+  "new_version": "sample-2",
+  "reason": "synthetic tone regression",
+  "mode": "replace",
+  "source": "synthetic.png",
+  "source_sha256": "8f5c0f39043e5b3cc68411556576ba8133c9dbf47b3c8fc69da5eceee135f264",
+  "box": [
+    1468,
+    620,
+    1756,
+    812
+  ],
+  "plate": "plate.png",
+  "plate_sha256": "3492b8a23b1eeedf0018fdd6d0076a95d0223e6e13721ac8385d67cf53cc194b",
+  "mask": "hole.png",
+  "mask_sha256": "94513077441de7cf76203893fd94ccb8322edfd0cbe2c0029d070be5103c4797",
+  "old": "扯 ㄔㄜˋ",
+  "text": "扯",
+  "readings": [
+    "ㄔㄜˇ"
+  ],
+  "manifest": "source-manifest.json",
+  "manifest_sha256": "1447275cc097c282b4fcf53a653c8562fab77ec47331295b6c594b99f4f3c78d"
+}

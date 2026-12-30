@@ -1,0 +1,32 @@
+{
+  "fixture": true,
+  "operation": "LOCAL_PAGE_PATCH",
+  "scope": {
+    "size": 192,
+    "color": "#165569",
+    "locale": "zh-TW",
+    "gap": 56,
+    "lesson_id": "SYNTHETIC-L08",
+    "page_id": "P32",
+    "version": "sample-1",
+    "new_version": "sample-2",
+    "reason": "synthetic marker",
+    "mode": "highlight",
+    "source": "flat.png",
+    "source_sha256": "78e6e2f2273a8ac9284f4b758459d0e98e399f88f4363baa9008cb4b0b3955c7",
+    "box": [
+      402,
+      294,
+      757,
+      356
+    ],
+    "mask": "stripe.png",
+    "mask_sha256": "a96493b51599f09c920fdf49a467847838e4c051d378db74facff15fe9a49dfd",
+    "old": "智慧",
+    "text": "智慧",
+    "ink_mask": "ink.png",
+    "ink_mask_sha256": "686c2c84df4d951cf2268a29114a10e4f692cea0532800b970cb5f8692ec0ae7"
+  },
+  "request_sha256": "d5347a934a55b5f5d93968936d7b365615cf8e13161e4002e4229431bbb81916",
+  "result": "APPROVED"
+}
