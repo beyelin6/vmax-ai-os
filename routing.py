@@ -90,6 +90,14 @@ def production(goal,skills,platform):
     def has(pattern):
         return re.search(pattern,goal,re.I)
     products=[(label,name) for pattern,label,name in PRODUCTS if has(pattern)]
+    # A legacy skill with the same name does not advertise this workflow.
+    social_entry = 'vmax-social-teaching'
+    entry = skills.get(social_entry) if isinstance(skills, dict) else None
+    if (isinstance(entry, (tuple, list)) and len(entry) >= 2
+            and '<!-- social-integration-2027 -->' in entry[1]
+            and has('社會科|國小社會|社會簡報|社會投影片|社會學習單|社會教案|社會備課|備課社會|社會複習歌')
+            and not has('國語|高中|國中|社會科學(?!習)')):
+        return [('社會科備課與來源核對', social_entry)] + products
     if products:
         # Do not expand a standalone worksheet into a whole course.
         extra=[]
