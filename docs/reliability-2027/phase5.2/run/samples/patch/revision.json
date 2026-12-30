@@ -1,0 +1,26 @@
+{
+  "object_type": "REVISION_EVENT",
+  "revision_id": "sample-2",
+  "lesson_id": "SYNTHETIC-L08",
+  "trigger": "LOCAL_PAGE_PATCH",
+  "changed_object": "P32",
+  "changed_version": "sample-2",
+  "affected_downstream": [
+    {
+      "lesson_id": "SYNTHETIC-L08",
+      "output_id": "P32",
+      "version": "sample-2",
+      "asset_ref": "patch/patched.png",
+      "asset_sha256": "e240f583f5e9010be1b86a9d81c704b9ac2f7432a328b9aebf12a62f064faa01",
+      "result": "PENDING",
+      "content": "NOT_RUN",
+      "visual": "NOT_RUN",
+      "teacher": "NOT_RUN",
+      "slide_script_version": "SS-001"
+    }
+  ],
+  "unchanged_objects": [],
+  "recommended_return_phase": "PHASE_3",
+  "teacher_decision_required": "Review candidate only",
+  "status": "OPEN"
+}

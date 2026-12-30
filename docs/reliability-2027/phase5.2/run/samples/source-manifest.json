@@ -1,0 +1,51 @@
+{
+  "object_type": "OUTPUT_MANIFEST",
+  "lesson_id": "SYNTHETIC-L08",
+  "slide_script_version": "SS-001",
+  "version": "sample-1",
+  "status": "DRAFT",
+  "teacher_confirmation_status": "NOT_REVIEWED",
+  "outputs": [
+    {
+      "output_id": "P32",
+      "format": "PNG",
+      "status": "BLOCKED",
+      "platform": "LOCAL",
+      "asset_ref": "synthetic.png",
+      "derived_from": {
+        "direct_parent": "SLIDE_SCRIPT:SS-001",
+        "lineage": [
+          "SOURCE_MASTER:SM-001",
+          "SLIDE_SCRIPT:SS-001"
+        ]
+      },
+      "affected_slides": [
+        "P32"
+      ],
+      "impact_note": null,
+      "teacher_confirmation_ref": null,
+      "sha256": "8f5c0f39043e5b3cc68411556576ba8133c9dbf47b3c8fc69da5eceee135f264"
+    }
+  ],
+  "derived_from": {
+    "direct_parent": "SLIDE_SCRIPT:SS-001",
+    "lineage": [
+      "SOURCE_MASTER:SM-001",
+      "SLIDE_SCRIPT:SS-001"
+    ]
+  },
+  "canvas_lock": {
+    "profile": "lesson_presentation_16_9_v1",
+    "ratio": "16:9",
+    "width_px": 2560,
+    "height_px": 1440,
+    "orientation": "LANDSCAPE",
+    "safe_area": "approved-example-safe-area",
+    "fit_mode": "PRESERVE_ASPECT_CONTAIN_OR_APPROVED_CROP",
+    "output_formats": [
+      "PNG",
+      "PDF"
+    ],
+    "teacher_decision_ref": "EXAMPLE-CANVAS-CONFIRMATION-001"
+  }
+}

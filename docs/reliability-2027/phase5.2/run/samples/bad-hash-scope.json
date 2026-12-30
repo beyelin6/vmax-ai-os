@@ -1,0 +1,38 @@
+{
+  "fixture": true,
+  "operation": "LOCAL_PAGE_PATCH",
+  "scope": {
+    "size": 192,
+    "color": "#165569",
+    "common": "#be542d",
+    "locale": "zh-TW",
+    "gap": 56,
+    "lesson_id": "SYNTHETIC-L08",
+    "page_id": "P32",
+    "version": "sample-1",
+    "new_version": "sample-2",
+    "reason": "synthetic tone regression",
+    "mode": "replace",
+    "source": "synthetic.png",
+    "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "box": [
+      1468,
+      620,
+      1756,
+      812
+    ],
+    "plate": "plate.png",
+    "plate_sha256": "3492b8a23b1eeedf0018fdd6d0076a95d0223e6e13721ac8385d67cf53cc194b",
+    "mask": "allowed.png",
+    "mask_sha256": "bafcabb56cc81c950ca25dac522f1badee1a0a2181a4a71b19f89add68ef2ed1",
+    "old": "扯 ㄔㄜˋ",
+    "text": "扯",
+    "readings": [
+      "ㄔㄜˇ"
+    ],
+    "manifest": "source-manifest.json",
+    "manifest_sha256": "1447275cc097c282b4fcf53a653c8562fab77ec47331295b6c594b99f4f3c78d"
+  },
+  "request_sha256": "c46a1b8018d769b772d8b07815d5bda2496cfa8afdb595d00a2b80e511448b25",
+  "result": "APPROVED"
+}
