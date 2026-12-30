@@ -1,0 +1,12 @@
+test_10_batch_checkpoint_integration (__main__.Phase52AdversarialTests.test_10_batch_checkpoint_integration) ... ok
+test_7a_missing_empty_corrupt_wrong_ext_and_stale_asset (__main__.Phase52AdversarialTests.test_7a_missing_empty_corrupt_wrong_ext_and_stale_asset) ... ok
+test_7b_mask_bounds_empty_fullimage_overflow_and_no_plate (__main__.Phase52AdversarialTests.test_7b_mask_bounds_empty_fullimage_overflow_and_no_plate) ... ok
+test_7c_font_missing_hash_mismatch_bad_bopomofo_unconfirmed_polyphonic_and_unsupported_common (__main__.Phase52AdversarialTests.test_7c_font_missing_hash_mismatch_bad_bopomofo_unconfirmed_polyphonic_and_unsupported_common) ... ok
+test_7d_path_safety_overwrite_and_traversal (__main__.Phase52AdversarialTests.test_7d_path_safety_overwrite_and_traversal) ... ok
+test_8_auth_and_qa_binding (__main__.Phase52AdversarialTests.test_8_auth_and_qa_binding) ... ok
+test_9_and_11_rerun_determinism_and_timing (__main__.Phase52AdversarialTests.test_9_and_11_rerun_determinism_and_timing) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 16.347s
+
+OK

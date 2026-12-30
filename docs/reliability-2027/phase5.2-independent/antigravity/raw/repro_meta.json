@@ -1,0 +1,113 @@
+{
+  "python": "3.15.2",
+  "platform": "Windows-11-10.0.26300-SP0 AMD64",
+  "os_head": "d1c7d78014f78258c6c06a1098fb63efb73a34b6",
+  "teaching_head": "f1096936e97de4401d092dd112603f86c7ae63ab",
+  "os_status": [
+    "?? docs/reliability-2027/phase5.2-independent/"
+  ],
+  "teaching_status": [],
+  "runs": [
+    {
+      "name": "ai_os_core",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "test.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "phase4_adv",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "docs/reliability-2027/phase4-independent/adversarial_phase4.py",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "benchmark_1_0",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "benchmarks/reliability/benchmark.py"
+      ],
+      "exit_code": 0,
+      "total": 12,
+      "passed": 12
+    },
+    {
+      "name": "benchmark_1_1_codex",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "benchmarks/reliability/benchmark_1_1.py"
+      ],
+      "exit_code": 0,
+      "total": 16,
+      "passed": 16
+    },
+    {
+      "name": "benchmark_1_1_ag",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "benchmarks/reliability/benchmark_v1_1.py"
+      ],
+      "exit_code": 0,
+      "total": 12,
+      "passed": 12
+    },
+    {
+      "name": "benchmark_1_2",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "benchmarks/reliability/benchmark_1_2.py"
+      ],
+      "exit_code": 0,
+      "total": 17,
+      "passed": 17
+    },
+    {
+      "name": "visual_benchmark",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "benchmarks/reliability/visual_benchmark.py",
+        "<temp>/vp"
+      ],
+      "exit_code": 0,
+      "total": 15,
+      "passed": 15
+    },
+    {
+      "name": "teaching_validate",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "scripts/validate_repository.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "teaching_unittest",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_*.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "teaching_sync",
+      "cmd": [
+        "C:\\Users\\Adolf\\.gemini\\antigravity\\scratch\\vmax-reliability-lab-2027\\.venv\\Scripts\\python.exe",
+        "-m",
+        "unittest",
+        "tests/sync_isolated.py",
+        "-v"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

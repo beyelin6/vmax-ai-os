@@ -1,0 +1,11 @@
+test_rel005_external_cloud_and_path_traversal_blocked (__main__.Phase4AdversarialTests.test_rel005_external_cloud_and_path_traversal_blocked) ... ok
+test_rel005_hash_and_receipt_mismatches (__main__.Phase4AdversarialTests.test_rel005_hash_and_receipt_mismatches) ... ok
+test_rel005_missing_empty_corrupt_and_wrong_format (__main__.Phase4AdversarialTests.test_rel005_missing_empty_corrupt_and_wrong_format) ... ok
+test_rel006_resume_stale_approval_idempotency_and_context_gate (__main__.Phase4AdversarialTests.test_rel006_resume_stale_approval_idempotency_and_context_gate) ... ok
+test_rel007_gemini_12_prompts_and_context_short_commands (__main__.Phase4AdversarialTests.test_rel007_gemini_12_prompts_and_context_short_commands) ... ok
+test_rel008_readonly_search_with_stale_lock_no_mutation (__main__.Phase4AdversarialTests.test_rel008_readonly_search_with_stale_lock_no_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 9.791s
+
+OK

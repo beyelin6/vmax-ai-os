@@ -1,0 +1,15 @@
+{"id": "REPRO-OS-CORE", "status": "PASS", "exit_code": 0, "evidence": "raw/ai_os_core.stdout.txt", "summary": "AI OS test.py 13 stages OK..1.9.2 OK"}
+{"id": "REPRO-PHASE4-ADV", "status": "PASS", "exit_code": 0, "evidence": "raw/phase4_adv.stderr.txt", "summary": "Phase 4 adversarial 6/6 OK"}
+{"id": "REPRO-B1.0", "status": "PASS", "exit_code": 0, "evidence": "raw/benchmark_1_0.stdout.jsonl", "summary": "Benchmark 1.0 12/12 PASS"}
+{"id": "REPRO-B1.1-CODEX", "status": "PASS", "exit_code": 0, "evidence": "raw/benchmark_1_1_codex.stdout.jsonl", "summary": "Benchmark 1.1 (Codex) 16/16 PASS"}
+{"id": "REPRO-B1.1-AG", "status": "PASS", "exit_code": 0, "evidence": "raw/benchmark_1_1_ag.stdout.jsonl", "summary": "Benchmark 1.1 (Antigravity) 12/12 PASS"}
+{"id": "REPRO-B1.2", "status": "PASS", "exit_code": 0, "evidence": "raw/benchmark_1_2.stdout.jsonl", "summary": "Benchmark 1.2 17/17 PASS"}
+{"id": "REPRO-VP", "status": "PASS", "exit_code": 0, "evidence": "raw/visual_benchmark.stdout.jsonl", "summary": "Visual Precision Benchmark VP01-VP15 15/15 PASS"}
+{"id": "REPRO-TEACH-VAL", "status": "PASS", "exit_code": 0, "evidence": "raw/teaching_validate.stdout.txt", "summary": "validate_repository.py passed"}
+{"id": "REPRO-TEACH-UNIT", "status": "PASS", "exit_code": 0, "evidence": "raw/teaching_unittest.stderr.txt", "summary": "Teaching skills 87/87 unittest OK"}
+{"id": "REPRO-TEACH-SYNC", "status": "PASS", "exit_code": 0, "evidence": "raw/teaching_sync.stderr.txt", "summary": "sync_isolated.py 9/9 OK"}
+{"id": "PIXEL-INTEGRITY", "status": "PASS", "exit_code": 0, "evidence": "raw/pixel_integrity.json", "summary": "outside_box_changed=0, outside_mask_changed=0, inside_mask_changed=482, diff_mismatch=0, source_sha256_preserved=true"}
+{"id": "ADV-5.2", "status": "PASS", "exit_code": 0, "evidence": "raw/adversarial_5_2.stderr.txt", "summary": "7 adversarial/QA/rerun/batch test groups (25+ subcases) OK"}
+{"id": "RERUN-TIMING", "status": "PASS", "exit_code": 0, "evidence": "raw/timing_rerun.json", "summary": "run1=1.04s, run2=0.906s, identical SHA-256 e240f583f5e9010be1b86a9d81c704b9ac2f7432a328b9aebf12a62f064faa01"}
+{"id": "LINUX-WSL", "status": "NOT_RUN", "exit_code": null, "evidence": null, "summary": "No WSL distribution installed locally; cross-platform Linux visual test not run"}
+{"id": "REAL-L08-P32", "status": "NOT_RUN", "exit_code": null, "evidence": null, "summary": "Real L08 P32 native 16:9 PNG and clean plate not yet provided"}
