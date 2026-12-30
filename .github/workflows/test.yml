@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: beyelin6/vmax-teaching-skills
-          ref: 8a854c298a93e61f046c35c757606eda2c37c52a
+          ref: f1096936e97de4401d092dd112603f86c7ae63ab
           path: .teaching
           fetch-depth: 2
           persist-credentials: false
