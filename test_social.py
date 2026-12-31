@@ -42,8 +42,9 @@ import json
 
 import os
 os.environ["VMAX_TEACHING_ROOT"] = str(root.resolve())
-os.environ["VMAX_SOCIAL_TEACHING_SHA"] = "945483ed694fb7c0ad1460e09721bc78f8c24a6b"
-os.environ["VMAX_SOCIAL_OS_SHA"] = subprocess.check_output(
+# Accept independently supplied release pins only, even in the positive fixture.
+assert os.environ.get("VMAX_SOCIAL_TEACHING_SHA") == "d1333bcb21ed0359afeb10cd696f1c6ade78e5ce"
+assert os.environ.get("VMAX_SOCIAL_OS_SHA") == subprocess.check_output(
     ["git","-C",str(Path(__file__).resolve().parent),"rev-parse","HEAD"],text=True).strip()
 import tempfile
 import shutil
@@ -92,8 +93,13 @@ for query, products in [
     actions = select(query,"quick",skills)[1]
     assert ("edu-song-mv-studio" in actions) == ("mv" in products), actions
     print(query,sorted(products))
-for q in ("國語四下第二單元", "國語家鄉好味道", "四上第三課國語簡報", "數學三上第一單元"):
+for q in ("國語四下第二單元", "國語家鄉好味道", "四上第三課國語簡報", "數學三上第一單元", "自然四下第二單元", "自然第三單元簡報", "自然科學習單"):
     assert social_plan(q,skills) is None
+assert social_plan("社會科自然環境四下第二單元",skills)["subject"] == "social"
+for query in ("社會科先修P3、P4，保留P4", "社會科修P03至P05並保留P04",
+              "社會科修第3頁、第4頁，請保留第4頁", "社會科保留P4，修P3、P4"):
+    result = social_plan(query,skills)
+    assert result["requested_pages"] == (["3", "5"] if "P05" in query else ["3"]), result
 for page in ("P3","P03","第3頁","p03"):
     assert social_plan("家鄉好味道只修"+page,skills)["requested_pages"]==["3"]
 for text in ("已核准P01-P10，請局修P03", "只修P3，不動P4",
@@ -101,7 +107,7 @@ for text in ("已核准P01-P10，請局修P03", "只修P3，不動P4",
     assert social_plan("社會科"+text,skills)["requested_pages"] == ["3"], text
     print(text, "P3 only")
 assert social_plan("社會只修P03至P5，不修P4",skills)["requested_pages"]==["3","5"]
-for q in ("社會科不要做簡報","社會科只修P03，不修第3頁","社會科只修P0","社會科只修"):
+for q in ("社會科先修P3、P4，保留P3、P4", "社會科修P03並保留第3頁", "社會科不要做簡報","社會科只修P03，不修第3頁","社會科只修P0","社會科只修"):
     try:
         select(q,"quick",skills)
         raise AssertionError(q)
@@ -120,7 +126,7 @@ for path in (base/"core/governance/social-studies-workflow.md",base/"skills"/ent
 module=base/"skills"/entry/"SKILL.md"
 original=module.read_bytes()
 for version,code in [(b"",7),(b"version: 2027.2.9",4)]:
-    module.write_bytes(original.replace(b"version: 2027.3.0",version))
+    module.write_bytes(original.replace(b"version: 2027.3.1",version))
     assert cli("社會科學習單")["exit"] == code
 module.write_bytes(original)
 
@@ -132,6 +138,8 @@ cp=lab.checkpoint()
 cp["subject"]="social"
 lab.write("cp.json",cp)
 args=("--checkpoint","cp.json")
+assert cli("自然四下第二單元只修P02",*args)["status"]=="BLOCKED"
+assert cli("只修P01、P02，保留P01",*args)["requested_page_ids"]==["P2"]
 result=cli("只修P02",*args)
 assert result["requested_page_ids"]==["P2"] and result["verified"]==["P2"]
 assert cli("只修P03",*args)["status"]=="BLOCKED"

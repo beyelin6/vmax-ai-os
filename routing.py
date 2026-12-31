@@ -108,8 +108,15 @@ PRODUCT = re.compile(r'(?P<lyrics>(?:複習歌|歌曲|教學歌)?(?:的)?歌詞)
 PAGE = re.compile(r'(?<![a-z0-9])P\s*(\d+)(?![a-z0-9])|第\s*(\d+)\s*頁', re.I)
 
 
+def natural_subject(text):
+    # Natural science is frequently abbreviated to 自然 before a book/unit/product.
+    # Do not mistake descriptions of a social-studies natural environment for a subject.
+    return bool(re.search(r'自然科|自然\s*(?=' + BOOK + r'|' + UNIT +
+                          r'|課(?:本|程)|教材|簡報|投影片|學習單)', text))
+
+
 def social_subject(text):
-    if re.search('國語|國文|高中|國中|社會科學(?!習)|社會情緒|數學|自然科|英語', text):
+    if natural_subject(text) or re.search('國語|國文|高中|國中|社會科學(?!習)|社會情緒|數學|英語', text):
         return False
     return bool(re.search('社會|歷史|地理|公民|'+TITLE, text) or
                 (re.search(BOOK,text) and re.search(UNIT,text)))
@@ -130,8 +137,14 @@ def requested(query):
     items, excluded, pages, omit = set(), set(), [], set()
     limited = negative = False
     repair_scope = False
-    for part in re.split(r'[，,。；;！!？?\n]|但(?:是)?|改為|改成|同時|並且|(?='+NEG+'|'+ONLY+r')',query):
+    preserve_page = r'(?:請|其他|並)?保留\s*(?:P\s*\d+|第\s*\d+\s*頁)'
+    for part in re.split(r'[，,。；;！!？?\n]|但(?:是)?|改為|改成|同時|並且|(?='+NEG+'|'+ONLY+'|'+preserve_page+r')',query,flags=re.I):
         if not part.strip():
+            continue
+        # A specifically preserved page is an exclusion, even if an earlier
+        # range or repair list included it. It never grants a repair.
+        if re.match(preserve_page, part.strip(), re.I):
+            omit.update((m[1] or m[2]).lstrip('0') for m in PAGE.finditer(part))
             continue
         only = re.match(ONLY,part.strip())
         if only and not limited:
@@ -336,10 +349,10 @@ def trial_check(target, receipts, names):
     def git(root,*args):
         return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL)
 
-    teaching = '945483ed694fb7c0ad1460e09721bc78f8c24a6b'
+    teaching = 'd1333bcb21ed0359afeb10cd696f1c6ade78e5ce'
     workflow = 'core/governance/social-studies-workflow.md'
     expected = '8306772a55bb9b5a0b3b2e91e59e634bd5d87ec41cfbe8e9f90d9724126e3799'
-    report = dict(version='2027.3.0', expected_workflow_sha256=expected)
+    report = dict(version='2027.3.1', expected_workflow_sha256=expected)
     try:
         base = Path(__file__).resolve().parent
         teach = Path(os.getenv('VMAX_TEACHING_ROOT',base.parent/'teaching')).resolve()
@@ -381,13 +394,13 @@ def checkpoint_route(a,skills,target,receipts):
         social = {'social','social_studies','social-studies','social studies','社會科','社會'}
         title = ' '.join(str(d.get(k,'')) for d in metadata for k in
                          ('lesson_id','lesson_title','course_title','course_name','book','unit'))
-        if not subjects and re.search('國語|國文|數學|英語|自然科',title):
+        if not subjects and (natural_subject(title) or re.search('國語|國文|數學|英語',title)):
             subjects.add('other')
         if not (subjects & social or (not subjects and (social_subject(title) or social_subject(a.keyword)))):
             if context_only(a.keyword) and not subjects & social:
                 evidence.run(root,a)
             raise evidence.Invalid('WRONG_SUBJECT')
-        evidence.require(not subjects-social and not re.search('國語|國文|數學|自然科|英語',a.keyword),'WRONG_SUBJECT')
+        evidence.require(not subjects-social and not natural_subject(a.keyword) and not re.search('國語|國文|數學|英語',a.keyword),'WRONG_SUBJECT')
         plan = social_plan(a.keyword,skills,subject='social')
         result = evidence.resume(root,a.checkpoint,cp['lesson_id'])
         evidence.require(result['revision']==cp['revision'],'CHECKPOINT_CONFLICT')
