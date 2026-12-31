@@ -43,7 +43,7 @@ import json
 import os
 os.environ["VMAX_TEACHING_ROOT"] = str(root.resolve())
 # Accept independently supplied release pins only, even in the positive fixture.
-assert os.environ.get("VMAX_SOCIAL_TEACHING_SHA") == "d1333bcb21ed0359afeb10cd696f1c6ade78e5ce"
+assert os.environ.get("VMAX_SOCIAL_TEACHING_SHA") == "3c659c09a9d05c7b266f3dae7713ffe66ea378f6"
 assert os.environ.get("VMAX_SOCIAL_OS_SHA") == subprocess.check_output(
     ["git","-C",str(Path(__file__).resolve().parent),"rev-parse","HEAD"],text=True).strip()
 import tempfile
@@ -152,5 +152,24 @@ cp["subject"]="社會科"
 cp["status"]="PENDING_SYNC"
 lab.write("cp.json",cp)
 assert cli("只修P02",*args)["status"]=="BLOCKED"
+# P409: new page identifiers in the same isolated RC1 fixture.
+cp["status"]="VERIFIED"
+ids=["P3","P4"]
+run=cp["continuous_run"]
+cp["page_ids"]=cp["export_page_ids"]=run["authorized_page_ids"]=ids
+approval=json.loads((base/"approval.json").read_bytes())
+approval["authorized_page_ids"]=ids
+lab.write("approval.json",approval)
+for old,new in zip(["P1","P2"],ids):
+    page=run["pages"].pop(old)
+    run["pages"][new]=page
+    qa=json.loads((base/page["qa_ref"]).read_bytes())
+    qa["output_id"]=new
+    lab.write(page["qa_ref"],qa)
+lab.write("cp.json",cp)
+result=cli("先修P3、P4，保留P4",*args)
+assert result["requested_page_ids"]==["P3"] and result["verified"]==["P3"], result
+print("P409",json.dumps(result,ensure_ascii=False))
+assert cli("修P3、P4，保留P3、P4",*args)["status"]=="BLOCKED"
 sandbox.cleanup()
-print("Phase 3.1 PASS")
+print("Phase 4 social PASS")

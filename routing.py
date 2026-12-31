@@ -349,7 +349,7 @@ def trial_check(target, receipts, names):
     def git(root,*args):
         return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL)
 
-    teaching = 'd1333bcb21ed0359afeb10cd696f1c6ade78e5ce'
+    teaching = '3c659c09a9d05c7b266f3dae7713ffe66ea378f6'
     workflow = 'core/governance/social-studies-workflow.md'
     expected = '8306772a55bb9b5a0b3b2e91e59e634bd5d87ec41cfbe8e9f90d9724126e3799'
     report = dict(version='2027.3.1', expected_workflow_sha256=expected)
