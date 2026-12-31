@@ -98,7 +98,7 @@ SOCIAL_SKILLS = ('vmax-social-teaching', 'vmax-social-slides')
 BOOK = r'(?:[三四五六3456](?:年級)?[上下](?:學期|冊)?|第[一二三四五六七八1-8]冊)'
 UNIT = r'第[一二三四五六七八九十0-9]+單元'
 TITLE = r'家鄉(?:的|好味道|探索|生活|產業|地圖)|我的家鄉|生產與消費|消費與生產|居民與環境|臺灣的歷史|地方自治'
-NEG = r'不要|不用|不做|不必|無須|不需(?:要)?|請勿|禁止|排除|不含|不產出|不製作|不生成|勿做|不修'
+NEG = r'沒有要|不更動|不要動|不動|不修改|不改|不處理|不變更|不碰|勿動|別動|不要|不用|不做|不必|無須|不需(?:要)?|請勿|禁止|排除|不含|不產出|不製作|不生成|勿做|不修'
 ONLY = r'只(?:要|做|需|製作|產出|生成|給|修|改)|僅(?:需|做|製作|產出|修|改)'
 PRODUCT = re.compile(r'(?P<lyrics>(?:複習歌|歌曲|教學歌)?(?:的)?歌詞)|'
                      r'(?P<mv>(?:歌曲|複習歌|教學歌)?\s*MV|音樂錄影帶|歌曲影片)|'
@@ -123,12 +123,13 @@ def requested(query):
             raise NoAuthorization
         return '、'.join('P'+str(i) for i in range(lo,hi+1))
     # Keep a trailing refusal with its object before splitting adjacent directives.
-    query = re.sub(r'(?:先)?(?:不用|不要|不做|不修|不改)(?=\s*(?:[，,。；;！!？?\n]|$))',
+    query = re.sub(r'(?:先)?(?:不用|不要|不做|不修|不改|不動|不更動|不修改|不處理|不碰|不變更)(?=\s*(?:[，,。；;！!？?\n]|$))',
                    '不列入',query)
     query = re.sub(r'(?:P|第)\s*(\d{1,5})\s*頁?\s*[-~～至到–]\s*(?:P|第)?\s*(\d{1,5})頁?',
                    expand,query,flags=re.I)
     items, excluded, pages, omit = set(), set(), [], set()
     limited = negative = False
+    repair_scope = False
     for part in re.split(r'[，,。；;！!？?\n]|但(?:是)?|改為|改成|同時|並且|(?='+NEG+'|'+ONLY+r')',query):
         if not part.strip():
             continue
@@ -145,8 +146,18 @@ def requested(query):
         if limited and not only and not negative and re.match(r'(?:還有|以及|另外|再|另|並)',part.strip()):
             continue
         found = {m.lastgroup for m in PRODUCT.finditer(part)}
-        denied = negative or bool(re.search(r'不列入$',part.strip()))
+        denied = negative or bool(re.search(r'不列入|保持原樣|維持原樣|保持不變|維持不變|原樣保留',part))
+        # An earlier batch range is context only. Narrow repairs to the action clause.
+        if not denied and not repair_scope:
+            action = re.search(r'局部修|局修|只修|只改|修正|修復|修改|修補|改第|修第|修 *P|改 *P',part,re.I)
+            if action:
+                repair_scope = True
+                if PAGE.search(part,action.start()):
+                    pages.clear()
+                    part = part[action.start():]
         (excluded if denied else items).update(found)
+        if re.search('保留|核准(?:範圍|批次)|範圍為|已核准|已授權',part) and not denied:
+            continue
         for m in PAGE.finditer(part):
             value = (m[1] or m[2]).lstrip('0')
             if value and denied:

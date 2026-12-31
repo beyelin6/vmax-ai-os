@@ -84,6 +84,7 @@ for query, products in [
     ("社會科不要簡報、學習單，只做知識庫", {"knowledge"}),
     ("社會科只做複習歌歌詞，不要歌曲影片", {"lyrics"}),
     ("家鄉好味道只做複習歌，MV 先不用", {"song"}),
+    ("社會科只做歌詞，沒有要做MV", {"lyrics"}),
     ("社會科歌詞、歌曲與 MV", {"lyrics","song","mv"}),
 ]:
     plan = social_plan(query,skills)
@@ -95,6 +96,10 @@ for q in ("國語四下第二單元", "國語家鄉好味道", "四上第三課�
     assert social_plan(q,skills) is None
 for page in ("P3","P03","第3頁","p03"):
     assert social_plan("家鄉好味道只修"+page,skills)["requested_pages"]==["3"]
+for text in ("已核准P01-P10，請局修P03", "只修P3，不動P4",
+             "只修P03，P04保持原樣", "只改第3頁，保留P2", "只修P03，其他P04不更動"):
+    assert social_plan("社會科"+text,skills)["requested_pages"] == ["3"], text
+    print(text, "P3 only")
 assert social_plan("社會只修P03至P5，不修P4",skills)["requested_pages"]==["3","5"]
 for q in ("社會科不要做簡報","社會科只修P03，不修第3頁","社會科只修P0","社會科只修"):
     try:
