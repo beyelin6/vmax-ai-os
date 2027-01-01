@@ -17,7 +17,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
@@ -78,24 +77,26 @@ class VMaxReliabilityRegressionTests(unittest.TestCase):
             notes.mkdir(parents=True)
             guard = notes / ".write.guard"
             guard.write_bytes(b"")
-            holder_code = (
-                "import os, time; from pathlib import Path; "
-                f"f = Path(r'{guard}').open('a+b'); f.seek(0); "
-                "__import__('msvcrt').locking(f.fileno(), 2, 1) "
-                "if os.name=='nt' else __import__('fcntl').flock(f, __import__('fcntl').LOCK_EX|__import__('fcntl').LOCK_NB); "
-                "print('LOCKED', flush=True); time.sleep(1.2)"
-            )
-            holder = subprocess.Popen([sys.executable, "-c", holder_code], stdout=subprocess.PIPE, text=True)
-            try:
-                self.assertEqual(holder.stdout.readline().strip(), "LOCKED")
-                (notes / ".write.lock").write_text(f"VMAX-1.9.2 {holder.pid}\n", encoding="ascii")
+            marker = notes / ".write.lock"
+            # The parent acquires the guard before launching the CLI. Keep it
+            # until the child exits, regardless of process startup latency.
+            with guard.open("a+b") as handle:
+                handle.seek(0)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                marker.write_text(f"VMAX-1.9.2 {os.getpid()}\n", encoding="ascii")
                 res = run_vmax(["unlock", str(proj), "--apply"])
                 self.assertNotEqual(res.returncode, 0)
-                self.assertTrue((notes / ".write.lock").exists())
-            finally:
-                if holder.stdout:
-                    holder.stdout.close()
-                holder.wait(timeout=5)
+                self.assertIn("記憶目錄使用中", res.stderr + res.stdout)
+                self.assertTrue(marker.exists())
+
+            res = run_vmax(["unlock", str(proj), "--apply"])
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertFalse(marker.exists())
 
     def test_concurrent_done_prevents_duplicate_step_completion(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
