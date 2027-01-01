@@ -349,7 +349,7 @@ def trial_check(target, receipts, names):
     def git(root,*args):
         return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL)
 
-    teaching = '3c659c09a9d05c7b266f3dae7713ffe66ea378f6'
+    teaching = '29bf91463d0c8089d834f051fc13153f772cf619'
     workflow = 'core/governance/social-studies-workflow.md'
     expected = '8306772a55bb9b5a0b3b2e91e59e634bd5d87ec41cfbe8e9f90d9724126e3799'
     report = dict(version='2027.3.1', expected_workflow_sha256=expected)
@@ -363,6 +363,33 @@ def trial_check(target, receipts, names):
             if not re.fullmatch('[0-9a-f]{40}',pin):
                 return 'VERSION_UNKNOWN',report
             if actual != pin or (key=='teaching' and pin!=teaching):
+                return 'VERSION_MISMATCH',report
+            tree = git(root,'rev-parse',pin+'^{tree}').decode().strip()
+            report[key+'_tree'] = tree
+            tree_pin = os.getenv('VMAX_SOCIAL_'+key.upper()+'_TREE')
+            if (tree_pin and tree != tree_pin) or Path(git(root,'rev-parse','--show-toplevel').decode().strip()).resolve()!=root:
+                return 'VERSION_MISMATCH',report
+            # No .gitignore exemption for executable sources. Read-only, including staged changes.
+            ignored_cache={'.pytest_cache/v/cache/nodeids','.pytest_cache/v/cache/lastfailed',
+                           '.pytest_cache/CACHEDIR.TAG','.pytest_cache/README.md','.pytest_cache/.gitignore'}
+            changes={}
+            for kind,cmd in [('staged',('diff','--cached','--name-only','-z',pin)),
+                             ('unstaged',('diff','--name-only','-z')),
+                             ('untracked',('ls-files','--others','-z'))]:
+                paths=set(git(root,*cmd).decode().split('\0'))-{''}
+                if kind=='untracked':
+                    report[key+'_ignored_cache']=sorted(paths & ignored_cache)
+                    paths-=ignored_cache
+                if paths:
+                    changes[kind]=sorted(paths)
+            if changes:
+                report['dirty']={key:changes}
+                return 'VERSION_MISMATCH',report
+        for rel in ('skills/vmax-social-teaching/references/inquiry.md',
+                    'skills/vmax-social-teaching/scripts/create_kahoot_xlsx.py'):
+            local=target.parent/rel
+            if not local.is_file() or digest(local.read_bytes())!=digest(git(teach,'show',teaching+':'+rel)):
+                report['dirty']={'target':[rel]}
                 return 'VERSION_MISMATCH',report
         for filename in ('routing.py','support.py','evidence.py','vmax.py'):
             if digest((base/filename).read_bytes()) != digest(git(base,'show','HEAD:'+filename)):
