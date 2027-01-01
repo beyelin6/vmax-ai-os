@@ -44,7 +44,7 @@ import os
 os.environ["VMAX_TEACHING_ROOT"] = str(root.resolve())
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 # Accept independently supplied release pins only, even in the positive fixture.
-assert os.environ.get("VMAX_SOCIAL_TEACHING_SHA") == "2f045474d9a3eaf98c18f997627ac1168269b18b"
+assert os.environ.get("VMAX_SOCIAL_TEACHING_SHA") == "7b4c4dc09027d01c9638fe3fa7a29f92090aae60"
 assert os.environ.get("VMAX_SOCIAL_OS_SHA") == subprocess.check_output(
     ["git","-C",str(Path(__file__).resolve().parent),"rev-parse","HEAD"],text=True).strip()
 import tempfile

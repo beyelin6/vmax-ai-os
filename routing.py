@@ -403,9 +403,9 @@ def trial_check(target, receipts, names):
         report[key+"_tracked"] = len(entries)
 
     overlay = {}
-    teaching = '2f045474d9a3eaf98c18f997627ac1168269b18b'
+    teaching = '7b4c4dc09027d01c9638fe3fa7a29f92090aae60'
     workflow = 'core/governance/social-studies-workflow.md'
-    expected = '8306772a55bb9b5a0b3b2e91e59e634bd5d87ec41cfbe8e9f90d9724126e3799'
+    expected = '220d9d144fd86d87c4eb7cc3a414033a294a62af5811f28cd6eaa0d499c1e0c9'
     report = dict(version='2027.3.1', expected_workflow_sha256=expected)
     try:
         base = Path(__file__).resolve().parent
