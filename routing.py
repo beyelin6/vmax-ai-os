@@ -347,9 +347,63 @@ def trial_check(target, receipts, names):
         return hashlib.sha256(data.replace(b'\r\n',b'\n')).hexdigest()
 
     def git(root,*args):
-        return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL)
+        return subprocess.check_output(['git','--no-replace-objects','-C',str(root),*args],stderr=subprocess.DEVNULL)
 
-    teaching = '29bf91463d0c8089d834f051fc13153f772cf619'
+    import stat
+
+    def linked(path):
+        info = path.lstat()
+        return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & 0x400)
+
+    def check_file(path, mode, blob):
+        if linked(path) or not path.is_file():
+            return False
+        if os.name != "nt" and bool(path.stat().st_mode & 0o111) != (mode == "100755"):
+            return False
+        raw = path.read_bytes()
+        if raw == blob:
+            return True
+        # Only allow checkout LF -> CRLF on text. Binary bytes must match.
+        return b"\0" not in blob and b"\r" not in blob and raw == blob.replace(b"\n", b"\r\n")
+
+    def inspect(root, pin, key, changes):
+        flags = git(root, "ls-files", "-v", "-z").decode().split("\0")
+        hidden = [f[2:] for f in flags if f and f[0] != "H"]
+        if hidden:
+            changes["index_flags"] = hidden
+        if git(root, "config", "--bool", "--get", "--default=false", "core.sparseCheckout").strip() == b"true":
+            changes["sparse"] = [str(root)]
+        entries = git(root, "ls-tree", "-rz", pin).decode().split("\0")[:-1]
+        objects = {}
+        for row in entries:
+            meta, rel = row.split("\t", 1)
+            mode, kind, oid = meta.split()
+            if kind != "blob" or mode not in ("100644", "100755"):
+                changes.setdefault("mode", []).append(rel)
+                continue
+            objects[rel] = mode, oid
+        raw = subprocess.check_output(["git", "--no-replace-objects", "cat-file", "--batch"],
+              cwd=root, input="".join(oid+"\n" for _, oid in objects.values()).encode())
+        pos = 0
+        for rel, (mode, oid) in objects.items():
+            end = raw.index(b"\n", pos)
+            size = int(raw[pos:end].split()[2])
+            blob = raw[end+1:end+1+size]
+            pos = end+size+2
+            path = root/rel
+            try:
+                if (not path.resolve().is_relative_to(root) or
+                        any(linked(d) for d in path.parents if d.is_relative_to(root)) or
+                        not check_file(path, mode, blob)):
+                    changes.setdefault("physical", []).append(rel)
+            except OSError:
+                changes.setdefault("missing", []).append(rel)
+            if rel.startswith("skills/") or (key == "teaching" and rel.startswith("core/")):
+                overlay[rel] = mode, blob
+        report[key+"_tracked"] = len(entries)
+
+    overlay = {}
+    teaching = '2f045474d9a3eaf98c18f997627ac1168269b18b'
     workflow = 'core/governance/social-studies-workflow.md'
     expected = '8306772a55bb9b5a0b3b2e91e59e634bd5d87ec41cfbe8e9f90d9724126e3799'
     report = dict(version='2027.3.1', expected_workflow_sha256=expected)
@@ -367,7 +421,9 @@ def trial_check(target, receipts, names):
             tree = git(root,'rev-parse',pin+'^{tree}').decode().strip()
             report[key+'_tree'] = tree
             tree_pin = os.getenv('VMAX_SOCIAL_'+key.upper()+'_TREE')
-            if (tree_pin and tree != tree_pin) or Path(git(root,'rev-parse','--show-toplevel').decode().strip()).resolve()!=root:
+            if not tree_pin:
+                return 'VERSION_UNKNOWN',report
+            if tree != tree_pin or Path(git(root,'rev-parse','--show-toplevel').decode().strip()).resolve()!=root:
                 return 'VERSION_MISMATCH',report
             # No .gitignore exemption for executable sources. Read-only, including staged changes.
             ignored_cache={'.pytest_cache/v/cache/nodeids','.pytest_cache/v/cache/lastfailed',
@@ -382,15 +438,40 @@ def trial_check(target, receipts, names):
                     paths-=ignored_cache
                 if paths:
                     changes[kind]=sorted(paths)
+            inspect(root, pin, key, changes)
             if changes:
                 report['dirty']={key:changes}
                 return 'VERSION_MISMATCH',report
-        for rel in ('skills/vmax-social-teaching/references/inquiry.md',
-                    'skills/vmax-social-teaching/scripts/create_kahoot_xlsx.py'):
-            local=target.parent/rel
-            if not local.is_file() or digest(local.read_bytes())!=digest(git(teach,'show',teaching+':'+rel)):
-                report['dirty']={'target':[rel]}
-                return 'VERSION_MISMATCH',report
+        # Only a complete, pinned Teaching + OS skill mirror may stand in for the checkout.
+        if target.absolute() != teach/"skills":
+            folder = target.absolute().parent
+            bad = []
+            if target.name != "skills" or folder.resolve() != folder or linked(folder):
+                bad.append(str(target))
+            seen = set()
+            for sub in ("skills", "core"):
+                top = folder/sub
+                if linked(top):
+                    bad.append(sub)
+                    continue
+                for directory, dirs, files in os.walk(top, onerror=lambda e: bad.append(str(e))):
+                    for name in dirs + files:
+                        path = Path(directory)/name
+                        rel = path.relative_to(folder).as_posix()
+                        if linked(path):
+                            bad.append(rel)
+                            if name in dirs:
+                                dirs.remove(name)
+                        elif name in files:
+                            seen.add(rel)
+                            if rel not in overlay or not check_file(path, *overlay[rel]):
+                                bad.append(rel)
+            bad.extend(sorted(set(overlay)-seen))
+            if bad:
+                report["dirty"] = {"target": bad}
+                if any(not receipts.get(name, {}).get("version") for name in names):
+                    return "VERSION_UNKNOWN", report
+                return "VERSION_MISMATCH", report
         for filename in ('routing.py','support.py','evidence.py','vmax.py'):
             if digest((base/filename).read_bytes()) != digest(git(base,'show','HEAD:'+filename)):
                 return 'VERSION_MISMATCH',report

@@ -44,7 +44,7 @@ import os
 os.environ["VMAX_TEACHING_ROOT"] = str(root.resolve())
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 # Accept independently supplied release pins only, even in the positive fixture.
-assert os.environ.get("VMAX_SOCIAL_TEACHING_SHA") == "29bf91463d0c8089d834f051fc13153f772cf619"
+assert os.environ.get("VMAX_SOCIAL_TEACHING_SHA") == "2f045474d9a3eaf98c18f997627ac1168269b18b"
 assert os.environ.get("VMAX_SOCIAL_OS_SHA") == subprocess.check_output(
     ["git","-C",str(Path(__file__).resolve().parent),"rev-parse","HEAD"],text=True).strip()
 import tempfile
@@ -54,7 +54,7 @@ sandbox = tempfile.TemporaryDirectory()
 base = Path(sandbox.name)
 for folder in (root/"skills", Path(__file__).resolve().parent/"skills"):
     shutil.copytree(folder,base/"skills",dirs_exist_ok=True)
-shutil.copytree(root/"core/governance",base/"core/governance")
+shutil.copytree(root/"core",base/"core")
 
 
 def cli(query, *args, pins=None):
@@ -116,10 +116,10 @@ for q in ("社會科先修P3、P4，保留P3、P4", "社會科修P03並保留第
         pass
 
 assert cli("家鄉好味道只做複習歌")["status"]=="OK"
-for var in ("VMAX_SOCIAL_OS_SHA","VMAX_SOCIAL_TEACHING_SHA"):
+for var in ("VMAX_SOCIAL_OS_SHA","VMAX_SOCIAL_TEACHING_SHA","VMAX_SOCIAL_OS_TREE","VMAX_SOCIAL_TEACHING_TREE"):
     for value,code in [("",7),("0"*40,4)]:
         assert cli("家鄉好味道只做歌詞",pins={var:value})["exit"]==code
-for path in (base/"core/governance/social-studies-workflow.md",base/"skills"/entry/"SKILL.md"):
+for path in (base/"skills/vmax-image-renderer/SKILL.md",base/"core/governance/social-studies-workflow.md",base/"skills"/entry/"SKILL.md"):
     original = path.read_bytes()
     path.write_bytes(original+b"changed")
     assert cli("社會科學習單")["exit"] == 4
